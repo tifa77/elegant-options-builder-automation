@@ -1,0 +1,40 @@
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply bg-background text-primary antialiased;
+  }
+}
+
+@layer utilities {
+  .glass-panel {
+    @apply bg-elevated backdrop-blur-md border border-border shadow-glass rounded-2xl md:rounded-3xl;
+  }
+  
+  .glass-panel-interactive {
+    @apply glass-panel transition-all duration-300 hover:border-accent hover:shadow-glow;
+  }
+  
+  .text-glow {
+    text-shadow: 0 0 10px rgba(0, 170, 255, 0.5);
+  }
+  
+  /* Scrollbar override for webkit */
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    @apply bg-surface rounded-full border border-border/50;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    @apply bg-border;
+  }
+}
