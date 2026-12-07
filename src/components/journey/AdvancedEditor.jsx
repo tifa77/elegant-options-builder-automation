@@ -1,13 +1,10 @@
 import React, { useState } from 'react';
-import { motion } from 'framer-motion';
-import { ToastContainer, toast } from 'react-toastify';
-import 'react-toastify/dist/ReactToastify.css';
 import { Button } from '../ui/Button';
 import { Input } from '../ui/Input';
 import { GlassCard } from '../ui/GlassCard';
 import { t } from '../../utils/i18n';
-import { generateId, templates } from '../../utils/templates';
-import { Plus, Trash2, LayoutTemplate } from 'lucide-react';
+import { generateId } from '../../utils/id';
+import { Plus, Trash2, Check } from 'lucide-react';
 
 const STAGE_TYPES = ['ترحيب', 'تأهيل', 'جمع بيانات', 'عرض', 'حجز', 'متابعة', 'تحويل لموظف', 'إنهاء'];
 
@@ -28,7 +25,7 @@ const isValidUrl = (url) => /^https?:\/\/\S+\.\S+/.test((url || '').trim());
 const StageEditor = ({ language, stage, updateStage, stages }) => {
     if (!stage) return (
         <div className="flex-1 flex items-center justify-center p-8 bg-surface/30 rounded-2xl border border-dashed border-border/50">
-            <p className="text-secondary">{t(language, 'toastTemplate')}</p>
+            <p className="text-secondary">{t(language, 'selectStage')}</p>
         </div>
     );
 
@@ -90,7 +87,7 @@ const StageEditor = ({ language, stage, updateStage, stages }) => {
 
             <GlassCard className="space-y-4 shadow-none border-border/50">
                 <div className="flex items-center justify-between mb-4">
-                    <h3 className="font-bold text-primary">الأزرار (Quick Replies)</h3>
+                    <h3 className="font-bold text-primary">{t(language, 'buttonsLabel')}</h3>
                     <Button size="sm" variant="secondary" onClick={addQuickReply} icon={<Plus size={16} />}>
                         {t(language, 'addButton')}
                     </Button>
@@ -135,7 +132,7 @@ const StageEditor = ({ language, stage, updateStage, stages }) => {
                                         value={qr.next?.stageId || ''}
                                         onChange={(e) => updateQuickReply(idx, 'nextStageId', e.target.value)}
                                     >
-                                        <option value="">-- اختر مرحلة --</option>
+                                        <option value="">{t(language, 'pickStage')}</option>
                                         {stages.filter(s => s.id !== stage.id).map(s => (
                                             <option key={s.id} value={s.id}>{s.title}</option>
                                         ))}
@@ -167,22 +164,16 @@ const StageEditor = ({ language, stage, updateStage, stages }) => {
     );
 };
 
-const Step4Builder = ({ state, setStep, updateState }) => {
-    const { language, stages = [], project } = state;
+// Full stage/button editor, opened from the preview screen as an optional
+// "advanced edit" window. Changes go straight to the journey via onChange.
+const AdvancedEditor = ({ language, stages = [], onChange, onClose }) => {
     const [selectedStageId, setSelectedStageId] = useState(stages.length > 0 ? stages[0].id : null);
-    const [showTemplates, setShowTemplates] = useState(false);
-
-    // Notify guidance on load
-    React.useEffect(() => {
-        if (stages.length === 0) {
-            toast.info(t(language, 'toastTemplate'), { theme: 'dark', autoClose: 3000 });
-        }
-    }, []);
+    const updateState = ({ stages: newStages }) => onChange(newStages);
 
     const handleAddStage = () => {
         const newStage = {
             id: generateId(),
-            title: 'مرحلة جديدة',
+            title: t(language, 'newStage'),
             type: 'متابعة',
             message: '',
             quickReplies: [],
@@ -222,60 +213,24 @@ const Step4Builder = ({ state, setStep, updateState }) => {
         }
     };
 
-    const openTemplates = () => setShowTemplates(true);
-
     const handleUpdateStage = (id, updates) => {
         const newStages = stages.map(s => s.id === id ? { ...s, ...updates } : s);
         updateState({ stages: newStages });
-    };
-
-    const applyTemplate = (template) => {
-        if (stages.length > 0 && !window.confirm(t(language, 'confirmReplaceTemplate'))) return;
-        // Inject project name
-        const mappedStages = template.stages.map(ts => {
-            const msg = ts.message.replace('{ProjectName}', project.projectName || 'مشروعك');
-            return {
-                id: ts.id,
-                title: ts.title,
-                type: ts.type,
-                message: msg,
-                quickReplies: ts.buttons.map(b => ({
-                    id: b.id,
-                    label: b.label,
-                    next: b.target === 'link'
-                        ? { kind: 'sendLink', url: b.url || 'https://' }
-                        : { kind: 'goToStage', stageId: b.target } // Using template ids as stage ids initially
-                })),
-                defaultNext: { kind: 'nextAuto' }
-            }
-        });
-        updateState({ stages: mappedStages });
-        setSelectedStageId(mappedStages[0].id);
-        setShowTemplates(false);
     };
 
     const selectedStage = stages.find(s => s.id === selectedStageId);
     const handoffCount = stages.filter(s => s.type === 'تحويل لموظف' || (s.quickReplies || []).some(qr => qr.next?.kind === 'handoffHuman')).length;
 
     return (
-        <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="w-full pb-24"
-        >
-            <ToastContainer position="top-right" />
-
+        <div className="fixed inset-0 z-[100] bg-background/95 backdrop-blur-md overflow-y-auto" role="dialog" aria-modal="true" aria-label={t(language, 'advancedEdit')}>
+        <div className="w-full max-w-6xl mx-auto p-4 md:p-8 pb-24">
             {/* Top Bar */}
             <div className="flex flex-col md:flex-row justify-between items-center mb-6 gap-4 bg-surface p-4 rounded-2xl border border-border">
-                <div className="flex gap-4 items-center">
-                    <Button variant="secondary" size="sm" onClick={openTemplates} icon={<LayoutTemplate size={16} />}>
-                        {t(language, 'templates')}
-                    </Button>
-                </div>
+                <h2 className="text-xl font-bold text-primary">{t(language, 'advancedEdit')}</h2>
                 <div className="flex gap-4 items-center text-sm md:text-base">
                     <span className="text-secondary">{t(language, 'stagesCount')} <strong className="text-primary">{stages.length}</strong></span>
                     <span className="text-secondary">{t(language, 'handoffStatus')} <strong className={handoffCount > 0 ? 'text-accent' : 'text-primary'}>{handoffCount > 0 ? t(language, 'yes') : t(language, 'no')}</strong></span>
+                    <Button size="sm" onClick={onClose} icon={<Check size={16} />}>{t(language, 'done')}</Button>
                 </div>
             </div>
 
@@ -294,7 +249,7 @@ const Step4Builder = ({ state, setStep, updateState }) => {
                 <div className="w-full lg:w-2/5">
                     <GlassCard className="h-full min-h-[500px] flex flex-col">
                         <div className="flex justify-between items-center mb-6">
-                            <h2 className="text-xl font-bold font-arabic">مسار الرحلة</h2>
+                            <h2 className="text-xl font-bold">{t(language, 'journeyStages')}</h2>
                             <Button size="sm" onClick={handleAddStage} icon={<Plus size={16} />}>{t(language, 'addStage')}</Button>
                         </div>
 
@@ -313,7 +268,7 @@ const Step4Builder = ({ state, setStep, updateState }) => {
                                     </div>
                                     <div className="flex-1 min-w-0">
                                         <div className="flex justify-between items-start gap-2 mb-1">
-                                            <h4 className="font-bold text-primary truncate max-w-[150px]">{st.title || 'بلا عنوان'}</h4>
+                                            <h4 className="font-bold text-primary truncate max-w-[150px]">{st.title || t(language, 'untitled')}</h4>
                                             <div className="flex items-center gap-2 shrink-0">
                                                 <span className="text-[10px] px-2 py-0.5 rounded-full bg-accent/20 text-accent border border-accent/20">
                                                     {TYPE_KEYS[st.type] ? t(language, TYPE_KEYS[st.type]) : st.type}
@@ -330,51 +285,22 @@ const Step4Builder = ({ state, setStep, updateState }) => {
                                         </div>
                                         <p className="text-xs text-secondary line-clamp-1">{st.message || '...'}</p>
                                         <div className="mt-2 flex gap-2 text-[10px] text-secondary">
-                                            <span>{(st.quickReplies || []).length} أزرار</span>
+                                            <span>{t(language, 'buttonsCount')} {(st.quickReplies || []).length}</span>
                                         </div>
                                     </div>
                                 </div>
                             ))}
                             {stages.length === 0 && (
-                                <div className="text-center py-10 text-secondary">لا توجد مراحل حالياً. استخدم قالب أو أضف مرحلة جديدة.</div>
+                                <div className="text-center py-10 text-secondary">{t(language, 'noStages')}</div>
                             )}
                         </div>
                     </GlassCard>
                 </div>
             </div>
 
-            <div className="mt-10 flex justify-between gap-4">
-                <Button variant="ghost" onClick={() => setStep(3)} className="px-8">{t(language, 'back')}</Button>
-                <Button onClick={() => setStep(5)} className="px-10" disabled={stages.length === 0}>{t(language, 'next')}</Button>
-            </div>
-
-            {/* Templates Modal */}
-            {showTemplates && (
-                <div className="fixed inset-0 bg-background/80 backdrop-blur-md z-[100] flex items-center justify-center p-4">
-                    <GlassCard className="w-full max-w-4xl max-h-[80vh] flex flex-col p-6 border-accent/50 shadow-glow relative">
-                        <button onClick={() => setShowTemplates(false)} className="absolute top-6 right-6 rtl:right-auto rtl:left-6 text-secondary hover:text-white">✕</button>
-                        <h2 className="text-2xl font-bold mb-6 text-glow">{t(language, 'templates')}</h2>
-
-                        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 overflow-y-auto p-2">
-                            {templates.map(tmpl => (
-                                <div
-                                    key={tmpl.id}
-                                    onClick={() => applyTemplate(tmpl)}
-                                    className="bg-surface border border-border rounded-xl p-4 text-center cursor-pointer hover:border-accent hover:shadow-glow hover:bg-accent/10 transition-all group"
-                                >
-                                    <div className="w-12 h-12 mx-auto bg-surface border border-border rounded-full flex items-center justify-center mb-3 group-hover:scale-110 transition-transform">
-                                        <LayoutTemplate className="w-6 h-6 text-accent" />
-                                    </div>
-                                    <h3 className="font-bold text-primary mb-1">{tmpl.name[language]}</h3>
-                                    <p className="text-xs text-secondary">{tmpl.stages.length} مراحل</p>
-                                </div>
-                            ))}
-                        </div>
-                    </GlassCard>
-                </div>
-            )}
-        </motion.div>
+        </div>
+        </div>
     );
 };
 
-export default Step4Builder;
+export default AdvancedEditor;

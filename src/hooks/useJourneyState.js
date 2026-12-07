@@ -1,35 +1,49 @@
 import { useState, useCallback, useEffect, useRef } from 'react';
+import { DEFAULT_DETAILS } from '../utils/flowGenerator';
 
 const MAX_HISTORY = 50;
 // Changes closer together than this (e.g. typing a word) merge into one
 // undo step instead of one step per keystroke.
 const MERGE_WINDOW_MS = 1000;
-const DRAFT_KEY = 'eo_draft';
+const DRAFT_KEY = 'eo_draft_v2';
+const LEGACY_DRAFT_KEY = 'eo_draft';
+const STATE_VERSION = 2;
 
+// Screens: 0 welcome, 1 business, 2 goals, 3 details, 4 preview, 5 send.
 const defaultState = {
+    version: STATE_VERSION,
     language: 'ar',
-    step: 0, // current wizard step
+    step: 0,
     project: {
         projectName: '',
-        niche: '',
+        niche: '',          // id from data/niches.js
+        nicheOther: '',     // free text when niche is "other"
         platform: 'whatsapp',
         goals: [],
-        smartAnswers: {
-            behavior: [],
-            tone: [],
-            priorities: []
-        }
+        details: { ...DEFAULT_DETAILS },
     },
-    stages: []
+    contact: { name: '', phone: '', company: '', email: '', notes: '' },
+    stages: [],
+    flowEdited: false,      // true once the client edits the generated flow
+    flowKey: '',            // flowSourceKey() the current stages were built from
 };
 
 // Helper: deep clone to avoid reference mutations
 const deepClone = (obj) => JSON.parse(JSON.stringify(obj));
 
 const loadDraft = () => {
+    // Drafts from the old 7-step wizard have a different shape: drop them.
+    localStorage.removeItem(LEGACY_DRAFT_KEY);
     try {
-        const saved = localStorage.getItem(DRAFT_KEY);
-        return saved ? JSON.parse(saved) : deepClone(defaultState);
+        const saved = JSON.parse(localStorage.getItem(DRAFT_KEY));
+        if (!saved || saved.version !== STATE_VERSION) return deepClone(defaultState);
+        const base = deepClone(defaultState);
+        return {
+            ...base,
+            ...saved,
+            project: { ...base.project, ...saved.project, details: { ...base.project.details, ...saved.project?.details } },
+            contact: { ...base.contact, ...saved.contact },
+        };
     } catch {
         return deepClone(defaultState);
     }
@@ -38,7 +52,13 @@ const loadDraft = () => {
 // Undo/redo covers the content the client builds (project answers and
 // stages). Navigation (step) and interface language are not undo steps:
 // undoing never moves the client to another screen.
-const contentOf = (s) => ({ project: s.project, stages: s.stages });
+const contentOf = (s) => ({
+    project: s.project,
+    contact: s.contact,
+    stages: s.stages,
+    flowEdited: s.flowEdited,
+    flowKey: s.flowKey,
+});
 
 export const useJourneyState = () => {
     const [state, setStateRaw] = useState(loadDraft);
@@ -134,7 +154,19 @@ export const useJourneyState = () => {
             project: { ...prev.project, [field]: value }
         }));
     };
-    const setStages = (stages) => updateState({ stages });
+    const updateDetails = (field, value) => {
+        updateState(prev => ({
+            ...prev,
+            project: { ...prev.project, details: { ...prev.project.details, [field]: value } }
+        }));
+    };
+    const updateContact = (field, value) => {
+        updateState(prev => ({ ...prev, contact: { ...prev.contact, [field]: value } }));
+    };
+    // Client edits to the flow (text edits or the advanced editor).
+    const setStages = (stages) => updateState({ stages, flowEdited: true });
+    // A freshly generated flow replaces the stages and is not "edited".
+    const setGeneratedFlow = (stages, flowKey) => updateState({ stages, flowKey, flowEdited: false });
 
     return {
         state,
@@ -146,7 +178,10 @@ export const useJourneyState = () => {
         setLanguage,
         setStep,
         updateProject,
+        updateDetails,
+        updateContact,
         setStages,
+        setGeneratedFlow,
         resetJourney
     };
 };
