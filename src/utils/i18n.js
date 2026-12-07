@@ -8,6 +8,15 @@ export const dictionary = {
         savedJourneys: 'المسارات المحفوظة',
         export: 'تصدير',
         undo: 'استرجاع',
+        redo: 'إعادة',
+        startOver: 'ابدأ من جديد',
+        confirmStartOver: 'متأكد تبي تبدأ من جديد؟ بينمسح كل اللي اخترته.',
+        deleteStage: 'حذف المرحلة',
+        deleteButton: 'حذف الزر',
+        confirmDeleteStage: 'حذف المرحلة «{name}»؟ الأزرار اللي توديها بتحتاج وجهة جديدة.',
+        confirmReplaceTemplate: 'القالب بيستبدل المراحل الحالية. تكمل؟',
+        linkUrl: 'الرابط',
+        linkUrlInvalid: 'اكتب رابط كامل يبدأ بـ https://',
         poweredBy: 'مدعوم من Elegant Options',
 
         // Step 0
@@ -98,6 +107,10 @@ export const dictionary = {
         simPlatformToggle: 'تبديل المنصة',
         typing: 'يكتب الآن...',
         demoEnded: 'انتهى المسار التجريبي.',
+        simHandoffMsg: 'سيتم تحويلك الآن لموظف. يرجى الانتظار.',
+        simNoLink: 'لا يوجد رابط',
+        simLoopStopped: 'توقفت التجربة: المسار يرجع لنفس المراحل بدون نهاية. راجع توجيه الأزرار والمراحل.',
+        simNoStages: 'لا يوجد مراحل في المسار. يرجى إضافة مراحل للبدء.',
 
         // Step 6
         approvalTitle: 'الموافقة والإرسال',
@@ -120,6 +133,15 @@ export const dictionary = {
         savedJourneys: 'Saved Journeys',
         export: 'Export',
         undo: 'Undo',
+        redo: 'Redo',
+        startOver: 'Start over',
+        confirmStartOver: 'Start over? Everything you picked will be cleared.',
+        deleteStage: 'Delete stage',
+        deleteButton: 'Delete button',
+        confirmDeleteStage: 'Delete the stage "{name}"? Buttons that lead to it will need a new destination.',
+        confirmReplaceTemplate: 'This template will replace your current stages. Continue?',
+        linkUrl: 'Link',
+        linkUrlInvalid: 'Enter a full link starting with https://',
         poweredBy: 'Powered by Elegant Options',
 
         // Step 0
@@ -210,6 +232,10 @@ export const dictionary = {
         simPlatformToggle: 'Switch Platform',
         typing: 'typing...',
         demoEnded: 'Demo journey ended.',
+        simHandoffMsg: 'You will be transferred to an agent. Please wait.',
+        simNoLink: 'No link set',
+        simLoopStopped: 'Demo stopped: the journey keeps looping through the same stages. Check where your buttons and stages lead.',
+        simNoStages: 'There are no stages in this journey yet. Add stages to start.',
 
         // Step 6
         approvalTitle: 'Approval & Send',
