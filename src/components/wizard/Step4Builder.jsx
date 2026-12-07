@@ -7,9 +7,23 @@ import { Input } from '../ui/Input';
 import { GlassCard } from '../ui/GlassCard';
 import { t } from '../../utils/i18n';
 import { generateId, templates } from '../../utils/templates';
-import { Search, Plus, Trash2, LayoutTemplate, Settings2, GripVertical, Check } from 'lucide-react';
+import { Plus, Trash2, LayoutTemplate } from 'lucide-react';
 
 const STAGE_TYPES = ['ترحيب', 'تأهيل', 'جمع بيانات', 'عرض', 'حجز', 'متابعة', 'تحويل لموظف', 'إنهاء'];
+
+// Stored stage type (Arabic value kept for saved drafts) -> i18n key.
+const TYPE_KEYS = {
+    'ترحيب': 'typeWelcome',
+    'تأهيل': 'typeQualify',
+    'جمع بيانات': 'typeCollect',
+    'عرض': 'typeOffer',
+    'حجز': 'typeBook',
+    'متابعة': 'typeFollowUp',
+    'تحويل لموظف': 'typeHandoff',
+    'إنهاء': 'typeEnd',
+};
+
+const isValidUrl = (url) => /^https?:\/\/\S+\.\S+/.test((url || '').trim());
 
 const StageEditor = ({ language, stage, updateStage, stages }) => {
     if (!stage) return (
@@ -24,15 +38,17 @@ const StageEditor = ({ language, stage, updateStage, stages }) => {
         });
     };
 
+    // Immutable update: never mutate the button objects in place, so undo
+    // history and React state stay consistent.
     const updateQuickReply = (idx, field, val) => {
-        const updated = [...(stage.quickReplies || [])];
-        if (field === 'label') {
-            updated[idx].label = val;
-        } else if (field === 'nextKind') {
-            updated[idx].next = { ...updated[idx].next, kind: val };
-        } else if (field === 'nextStageId') {
-            updated[idx].next = { ...updated[idx].next, stageId: val };
-        }
+        const updated = (stage.quickReplies || []).map((qr, i) => {
+            if (i !== idx) return qr;
+            if (field === 'label') return { ...qr, label: val };
+            if (field === 'nextKind') return { ...qr, next: { ...qr.next, kind: val } };
+            if (field === 'nextStageId') return { ...qr, next: { ...qr.next, stageId: val } };
+            if (field === 'url') return { ...qr, next: { ...qr.next, url: val } };
+            return qr;
+        });
         updateStage(stage.id, { quickReplies: updated });
     };
 
@@ -58,7 +74,7 @@ const StageEditor = ({ language, stage, updateStage, stages }) => {
                         onChange={(e) => updateStage(stage.id, { type: e.target.value })}
                     >
                         {STAGE_TYPES.map(type => (
-                            <option key={type} value={type}>{t(language, type === 'تحويل لموظف' ? 'typeHandoff' : type === 'ترحيب' ? 'typeWelcome' : type === 'إنهاء' ? 'typeEnd' : type === 'جمع بيانات' ? 'typeCollect' : type === 'عرض' ? 'typeOffer' : type === 'حجز' ? 'typeBook' : type === 'متابعة' ? 'typeFollowUp' : 'typeQualify')}</option>
+                            <option key={type} value={type}>{t(language, TYPE_KEYS[type])}</option>
                         ))}
                     </select>
                 </div>
@@ -83,7 +99,12 @@ const StageEditor = ({ language, stage, updateStage, stages }) => {
                 <div className="space-y-4">
                     {(stage.quickReplies || []).map((qr, idx) => (
                         <div key={qr.id} className="p-4 bg-surface/50 border border-border/50 rounded-xl space-y-3 relative group">
-                            <button onClick={() => removeQuickReply(idx)} className="absolute top-4 right-4 rtl:right-auto rtl:left-4 text-secondary hover:text-red-500 opacity-0 group-hover:opacity-100 transition-opacity">
+                            <button
+                                onClick={() => removeQuickReply(idx)}
+                                aria-label={t(language, 'deleteButton')}
+                                title={t(language, 'deleteButton')}
+                                className="absolute top-4 right-4 rtl:right-auto rtl:left-4 text-secondary hover:text-red-500 md:opacity-0 md:group-hover:opacity-100 focus:opacity-100 transition-opacity"
+                            >
                                 <Trash2 size={16} />
                             </button>
 
@@ -120,6 +141,20 @@ const StageEditor = ({ language, stage, updateStage, stages }) => {
                                         ))}
                                     </select>
                                 )}
+
+                                {qr.next?.kind === 'sendLink' && (
+                                    <div className="mt-1">
+                                        <Input
+                                            type="url"
+                                            dir="ltr"
+                                            placeholder="https://"
+                                            aria-label={t(language, 'linkUrl')}
+                                            value={qr.next?.url || ''}
+                                            onChange={(e) => updateQuickReply(idx, 'url', e.target.value)}
+                                            error={qr.next?.url && !isValidUrl(qr.next.url) ? t(language, 'linkUrlInvalid') : null}
+                                        />
+                                    </div>
+                                )}
                             </div>
                         </div>
                     ))}
@@ -136,7 +171,6 @@ const Step4Builder = ({ state, setStep, updateState }) => {
     const { language, stages = [], project } = state;
     const [selectedStageId, setSelectedStageId] = useState(stages.length > 0 ? stages[0].id : null);
     const [showTemplates, setShowTemplates] = useState(false);
-    const [simpleMode, setSimpleMode] = useState(true);
 
     // Notify guidance on load
     React.useEffect(() => {
@@ -160,12 +194,43 @@ const Step4Builder = ({ state, setStep, updateState }) => {
         setSelectedStageId(newStage.id);
     };
 
+    // Delete a stage and clean up every route that pointed to it. Those
+    // buttons keep "go to a specific stage" with no target picked, so the
+    // client sees they need a new destination instead of a silent change.
+    const handleDeleteStage = (id) => {
+        const target = stages.find(s => s.id === id);
+        if (!target) return;
+        if (!window.confirm(t(language, 'confirmDeleteStage').replace('{name}', target.title || ''))) return;
+
+        const clearRoute = (next) => (next?.kind === 'goToStage' && next.stageId === id)
+            ? { ...next, stageId: '' }
+            : next;
+
+        const index = stages.findIndex(s => s.id === id);
+        const newStages = stages
+            .filter(s => s.id !== id)
+            .map(s => ({
+                ...s,
+                defaultNext: clearRoute(s.defaultNext),
+                quickReplies: (s.quickReplies || []).map(qr => ({ ...qr, next: clearRoute(qr.next) })),
+            }));
+
+        updateState({ stages: newStages });
+        if (selectedStageId === id) {
+            const neighbour = newStages[Math.min(index, newStages.length - 1)];
+            setSelectedStageId(neighbour ? neighbour.id : null);
+        }
+    };
+
+    const openTemplates = () => setShowTemplates(true);
+
     const handleUpdateStage = (id, updates) => {
         const newStages = stages.map(s => s.id === id ? { ...s, ...updates } : s);
         updateState({ stages: newStages });
     };
 
     const applyTemplate = (template) => {
+        if (stages.length > 0 && !window.confirm(t(language, 'confirmReplaceTemplate'))) return;
         // Inject project name
         const mappedStages = template.stages.map(ts => {
             const msg = ts.message.replace('{ProjectName}', project.projectName || 'مشروعك');
@@ -204,13 +269,9 @@ const Step4Builder = ({ state, setStep, updateState }) => {
             {/* Top Bar */}
             <div className="flex flex-col md:flex-row justify-between items-center mb-6 gap-4 bg-surface p-4 rounded-2xl border border-border">
                 <div className="flex gap-4 items-center">
-                    <Button variant="secondary" size="sm" onClick={() => setShowTemplates(true)} icon={<LayoutTemplate size={16} />}>
+                    <Button variant="secondary" size="sm" onClick={openTemplates} icon={<LayoutTemplate size={16} />}>
                         {t(language, 'templates')}
                     </Button>
-                    <label className="flex items-center gap-2 cursor-pointer text-sm font-medium text-secondary">
-                        <ToggleSwitch checked={simpleMode} onChange={() => setSimpleMode(!simpleMode)} />
-                        {t(language, 'simpleMode')}
-                    </label>
                 </div>
                 <div className="flex gap-4 items-center text-sm md:text-base">
                     <span className="text-secondary">{t(language, 'stagesCount')} <strong className="text-primary">{stages.length}</strong></span>
@@ -250,12 +311,22 @@ const Step4Builder = ({ state, setStep, updateState }) => {
                                     <div className="w-8 h-8 shrink-0 rounded-full bg-surface border border-border flex items-center justify-center text-sm font-bold mt-1">
                                         {index + 1}
                                     </div>
-                                    <div className="flex-1">
-                                        <div className="flex justify-between items-start mb-1">
+                                    <div className="flex-1 min-w-0">
+                                        <div className="flex justify-between items-start gap-2 mb-1">
                                             <h4 className="font-bold text-primary truncate max-w-[150px]">{st.title || 'بلا عنوان'}</h4>
-                                            <span className="text-[10px] px-2 py-0.5 rounded-full bg-accent/20 text-accent border border-accent/20">
-                                                {st.type}
-                                            </span>
+                                            <div className="flex items-center gap-2 shrink-0">
+                                                <span className="text-[10px] px-2 py-0.5 rounded-full bg-accent/20 text-accent border border-accent/20">
+                                                    {TYPE_KEYS[st.type] ? t(language, TYPE_KEYS[st.type]) : st.type}
+                                                </span>
+                                                <button
+                                                    onClick={(e) => { e.stopPropagation(); handleDeleteStage(st.id); }}
+                                                    aria-label={t(language, 'deleteStage')}
+                                                    title={t(language, 'deleteStage')}
+                                                    className="p-1 rounded-md text-secondary hover:text-red-500 hover:bg-red-500/10 transition-colors"
+                                                >
+                                                    <Trash2 size={14} />
+                                                </button>
+                                            </div>
                                         </div>
                                         <p className="text-xs text-secondary line-clamp-1">{st.message || '...'}</p>
                                         <div className="mt-2 flex gap-2 text-[10px] text-secondary">
@@ -305,12 +376,5 @@ const Step4Builder = ({ state, setStep, updateState }) => {
         </motion.div>
     );
 };
-
-// Internal ToggleSwitch for simplified mode
-const ToggleSwitch = ({ checked, onChange }) => (
-    <div className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors ${checked ? 'bg-accent' : 'bg-secondary/30'}`} onClick={(e) => { e.preventDefault(); onChange(); }}>
-        <span className={`inline-block h-3 w-3 transform rounded-full bg-white transition-transform ${checked ? 'translate-x-5 rtl:-translate-x-5' : 'translate-x-1 rtl:-translate-x-1'}`} />
-    </div>
-);
 
 export default Step4Builder;

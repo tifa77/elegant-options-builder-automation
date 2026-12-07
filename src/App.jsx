@@ -2,7 +2,7 @@ import React, { useEffect } from 'react';
 import { useJourneyState } from './hooks/useJourneyState';
 import { t } from './utils/i18n';
 import { Button } from './components/ui/Button';
-import { Undo2, Redo2 } from 'lucide-react';
+import { Undo2, Redo2, RotateCcw } from 'lucide-react';
 
 import Step0Language from './components/wizard/Step0Language';
 import Step1Setup from './components/wizard/Step1Setup';
@@ -13,7 +13,7 @@ import Step5Simulator from './components/wizard/Step5Simulator';
 import Step6Approval from './components/wizard/Step6Approval';
 
 const App = () => {
-  const { state, canUndo, canRedo, undo, redo, setLanguage, setStep, updateProject, updateState } = useJourneyState();
+  const { state, canUndo, canRedo, undo, redo, setLanguage, setStep, updateProject, updateState, resetJourney } = useJourneyState();
 
   // Set direction based on language
   useEffect(() => {
@@ -28,6 +28,10 @@ const App = () => {
       document.body.classList.remove('font-arabic');
     }
   }, [state.language]);
+
+  const handleStartOver = () => {
+    if (window.confirm(t(state.language, 'confirmStartOver'))) resetJourney();
+  };
 
   const toggleLanguage = () => {
     setLanguage(state.language === 'ar' ? 'en' : 'ar');
@@ -67,6 +71,7 @@ const App = () => {
             disabled={!canUndo}
             className="bg-surface/50 backdrop-blur"
             title={t(state.language, 'undo')}
+            aria-label={t(state.language, 'undo')}
           >
             <Undo2 size={18} />
           </Button>
@@ -76,9 +81,23 @@ const App = () => {
             onClick={redo}
             disabled={!canRedo}
             className="bg-surface/50 backdrop-blur"
+            title={t(state.language, 'redo')}
+            aria-label={t(state.language, 'redo')}
           >
             <Redo2 size={18} />
           </Button>
+          {state.step > 0 && (
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={handleStartOver}
+              className="bg-surface/50 backdrop-blur"
+              title={t(state.language, 'startOver')}
+              aria-label={t(state.language, 'startOver')}
+            >
+              <RotateCcw size={18} />
+            </Button>
+          )}
         </div>
 
         {state.step > 0 && (

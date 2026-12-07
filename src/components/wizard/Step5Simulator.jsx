@@ -8,24 +8,41 @@ import { MessageSquare, Instagram, RefreshCcw, Send } from 'lucide-react';
 const delay = (ms) => new Promise(res => setTimeout(res, ms));
 const randomDelay = () => Math.floor(Math.random() * (1400 - 800 + 1) + 800);
 
+// Safety cap: maximum number of stages the bot may show in a row without
+// the user tapping a button. Stops accidental loops (A -> B -> A ...).
+const MAX_AUTO_STEPS = 15;
+
 const Step5Simulator = ({ state, setStep }) => {
     const { language, stages, project } = state;
     const [platform, setPlatform] = useState(project.platform === 'both' ? 'whatsapp' : project.platform);
-    const [chatHistory, setChatHistory] = useState([]);
+    const [chatHistory, setChatHistory] = useState(() => stages.length > 0 ? [] : [{
+        id: 'no-stages',
+        sender: 'bot',
+        text: t(language, 'simNoStages')
+    }]);
     const [isTyping, setIsTyping] = useState(false);
     const [currentStageId, setCurrentStageId] = useState(null);
     const [demoEnded, setDemoEnded] = useState(false);
 
     const bottomRef = useRef(null);
-    const initRef = useRef(false);
+    // Each demo run gets an id. Async chains from an older run (after a
+    // restart, or React StrictMode's double mount) check it and stop.
+    const runRef = useRef(0);
+    // Always-fresh copy of the current stage id. State values captured in
+    // async closures go stale, which caused the endless repeat bug.
+    const currentRef = useRef(null);
+    const autoStepsRef = useRef(0);
 
     useEffect(() => {
         bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
     }, [chatHistory, isTyping]);
 
-    const addBotMessage = async (msgText, quickReplies = []) => {
+    const isActive = (run) => run === runRef.current;
+
+    const addBotMessage = async (run, msgText, quickReplies = []) => {
         setIsTyping(true);
         await delay(randomDelay());
+        if (!isActive(run)) return false;
         setIsTyping(false);
 
         setChatHistory(prev => [...prev, {
@@ -34,6 +51,7 @@ const Step5Simulator = ({ state, setStep }) => {
             text: msgText,
             quickReplies
         }]);
+        return true;
     };
 
     const addUserMessage = (text) => {
@@ -48,94 +66,107 @@ const Step5Simulator = ({ state, setStep }) => {
         });
     };
 
-    const processStage = async (stageId) => {
-        if (!stageId) return;
+    const endDemo = () => {
+        setIsTyping(false);
+        setDemoEnded(true);
+    };
+
+    const goToNextStage = (fromStageId, run) => {
+        const currentIndex = stages.findIndex(s => s.id === fromStageId);
+        if (currentIndex >= 0 && currentIndex < stages.length - 1) {
+            processStage(stages[currentIndex + 1].id, run);
+        } else {
+            endDemo();
+        }
+    };
+
+    // Follow one routing rule ({ kind, stageId?, url? }) from a given stage.
+    const followRoute = async (next, fromStageId, run) => {
+        if (!isActive(run)) return;
+        const kind = next?.kind || 'nextAuto';
+
+        if (kind === 'nextAuto') {
+            goToNextStage(fromStageId, run);
+        } else if (kind === 'goToStage') {
+            if (next.stageId) processStage(next.stageId, run);
+            else endDemo();
+        } else if (kind === 'handoffHuman') {
+            await addBotMessage(run, t(language, 'simHandoffMsg'));
+            if (isActive(run)) endDemo();
+        } else if (kind === 'sendLink') {
+            await addBotMessage(run, `🔗 ${next.url || t(language, 'simNoLink')}`);
+            if (isActive(run)) endDemo();
+        } else {
+            endDemo();
+        }
+    };
+
+    const processStage = async (stageId, run) => {
+        if (!isActive(run)) return;
         const stage = stages.find(s => s.id === stageId);
         if (!stage) {
             endDemo();
             return;
         }
 
+        autoStepsRef.current += 1;
+        if (autoStepsRef.current > MAX_AUTO_STEPS) {
+            await addBotMessage(run, t(language, 'simLoopStopped'));
+            if (isActive(run)) endDemo();
+            return;
+        }
+
+        currentRef.current = stage.id;
         setCurrentStageId(stage.id);
-        await addBotMessage(stage.message, stage.quickReplies || []);
+        const shown = await addBotMessage(run, stage.message, stage.quickReplies || []);
+        if (!shown) return;
 
         if (stage.type === 'إنهاء' || stage.type === 'تحويل لموظف') {
             endDemo();
-        } else if ((!stage.quickReplies || stage.quickReplies.length === 0) && stage.defaultNext) {
-            handleAutoRouting(stage.defaultNext);
+        } else if (!stage.quickReplies || stage.quickReplies.length === 0) {
+            // No buttons: move on by itself using this stage's own id.
+            await delay(randomDelay());
+            followRoute(stage.defaultNext, stage.id, run);
         }
     };
 
-    const handleAutoRouting = async (nextAction) => {
-        await delay(randomDelay());
-        if (nextAction.kind === 'nextAuto') {
-            const currentIndex = stages.findIndex(s => s.id === currentStageId);
-            if (currentIndex >= 0 && currentIndex < stages.length - 1) {
-                processStage(stages[currentIndex + 1].id);
-            } else {
-                endDemo();
-            }
-        } else if (nextAction.kind === 'goToStage') {
-            processStage(nextAction.stageId);
-        } else if (nextAction.kind === 'sendLink') {
-            await addBotMessage(`🔗 رابط: ${nextAction.url}`);
-            endDemo();
-        } else {
-            endDemo();
-        }
-    };
-
-    const handleQuickReplyClick = async (qr) => {
+    const handleQuickReplyClick = (qr) => {
         if (demoEnded) return;
         addUserMessage(qr.label);
-
-        if (qr.next.kind === 'goToStage') {
-            processStage(qr.next.stageId);
-        } else if (qr.next.kind === 'nextAuto') {
-            const currentIndex = stages.findIndex(s => s.id === currentStageId);
-            if (currentIndex >= 0 && currentIndex < stages.length - 1) {
-                processStage(stages[currentIndex + 1].id);
-            } else {
-                endDemo();
-            }
-        } else if (qr.next.kind === 'handoffHuman') {
-            await addBotMessage(language === 'ar' ? 'سيتم تحويلك الآن لموظف. يرجى الانتظار.' : 'You will be transferred to an agent. Please wait.');
-            endDemo();
-        } else if (qr.next.kind === 'endChat') {
-            endDemo();
-        } else if (qr.next.kind === 'sendLink') {
-            await addBotMessage(`🔗 الرابط: ${qr.next.url || 'لا يوجد رابط'}`);
-            endDemo();
-        }
-    };
-
-    const endDemo = () => {
-        setDemoEnded(true);
-    };
-
-    const restartDemo = () => {
-        setChatHistory([]);
-        setDemoEnded(false);
-        initRef.current = false;
-        startDemo();
+        autoStepsRef.current = 0;
+        followRoute(qr.next, currentRef.current, runRef.current);
     };
 
     const startDemo = () => {
-        if (initRef.current) return;
-        initRef.current = true;
+        runRef.current += 1;
+        const run = runRef.current;
+        autoStepsRef.current = 0;
+        currentRef.current = null;
+        setCurrentStageId(null);
+        setChatHistory([]);
+        setIsTyping(false);
+        setDemoEnded(false);
+
         if (stages.length > 0) {
-            processStage(stages[0].id);
+            processStage(stages[0].id, run);
         } else {
             setChatHistory([{
                 id: '1',
                 sender: 'bot',
-                text: 'لا يوجد مراحل في المسار. يرجى إضافة مراحل للبدء.'
+                text: t(language, 'simNoStages')
             }]);
         }
     };
 
+    const restartDemo = () => startDemo();
+
+    // First run on mount: state already starts empty, so only kick off the
+    // conversation. The cleanup retires this run if the screen unmounts.
     useEffect(() => {
-        startDemo();
+        runRef.current += 1;
+        const run = runRef.current;
+        if (stages.length > 0) processStage(stages[0].id, run);
+        return () => { runRef.current += 1; };
         // eslint-disable-next-line
     }, []);
 
@@ -225,7 +256,7 @@ const Step5Simulator = ({ state, setStep }) => {
                         {/* Chat Area */}
                         <div className={`flex-1 overflow-y-auto p-4 flex flex-col gap-3 relative custom-scrollbar ${themeClass}`}>
                             <AnimatePresence initial={false}>
-                                {chatHistory.map((msg, index) => (
+                                {chatHistory.map((msg) => (
                                     <motion.div
                                         key={msg.id}
                                         initial={{ opacity: 0, y: 10, scale: 0.95 }}
