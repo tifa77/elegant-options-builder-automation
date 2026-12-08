@@ -3,8 +3,8 @@
 // goals, details and reply tone. Every message exists in Arabic and English;
 // the bot speaks the interface language that was active when it was built.
 
-import { getNiche } from '../data/niches';
-import { LIMITS } from './platformLimits';
+import { getNiche } from './niches.js';
+import { LIMITS } from './platformLimits.js';
 
 export const DEFAULT_DETAILS = {
     tone: 'friendly',            // formal | friendly | short

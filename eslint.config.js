@@ -23,7 +23,14 @@ export default defineConfig([
       },
     },
     rules: {
-      'no-unused-vars': ['error', { varsIgnorePattern: '^[A-Z_]' }],
+      // `motion` and `Tag` are only used as <motion.div> / <Tag>, which this
+      // config's no-unused-vars does not see.
+      'no-unused-vars': ['error', { varsIgnorePattern: '^([A-Z_]|motion$|Tag$)', argsIgnorePattern: '^(_|Tag$)', destructuredArrayIgnorePattern: '^_', ignoreRestSiblings: true }],
     },
+  },
+  {
+    // Server code (Vercel functions) and the dev server config run on Node.
+    files: ['api/**/*.js', 'vite.config.js', 'shared/**/*.js'],
+    languageOptions: { globals: { ...globals.node, ...globals.browser } },
   },
 ])
