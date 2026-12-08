@@ -1,142 +1,144 @@
 import React, { useEffect } from 'react';
+import { Undo2, Redo2, RotateCcw } from 'lucide-react';
 import { useJourneyState } from './hooks/useJourneyState';
 import { t } from './utils/i18n';
+import { generateFlow, flowSourceKey } from './utils/flowGenerator';
 import { Button } from './components/ui/Button';
-import { Undo2, Redo2, RotateCcw } from 'lucide-react';
 
-import Step0Language from './components/wizard/Step0Language';
-import Step1Setup from './components/wizard/Step1Setup';
-import Step2Goals from './components/wizard/Step2Goals';
-import Step3SmartQuestions from './components/wizard/Step3SmartQuestions';
-import Step4Builder from './components/wizard/Step4Builder';
-import Step5Simulator from './components/wizard/Step5Simulator';
-import Step6Approval from './components/wizard/Step6Approval';
+import WelcomeStep from './components/journey/WelcomeStep';
+import BusinessStep from './components/journey/BusinessStep';
+import PreviewStep from './components/journey/PreviewStep';
+import SendStep from './components/journey/SendStep';
+
+// Screens after the welcome screen, shown in the progress bar.
+const STEPS = ['stepBusiness', 'stepPreview', 'stepSend'];
+const PREVIEW_STEP = 2;
 
 const App = () => {
-  const { state, canUndo, canRedo, undo, redo, setLanguage, setStep, updateProject, updateState, resetJourney } = useJourneyState();
+  const {
+    state, canUndo, canRedo, undo, redo, setLanguage, setStep, updateState,
+    updateDetails, updateContact, setStages, setGeneratedFlow, resetJourney,
+  } = useJourneyState();
+  const { language, step } = state;
 
   // Set direction based on language
   useEffect(() => {
-    document.documentElement.dir = state.language === 'ar' ? 'rtl' : 'ltr';
-    document.documentElement.lang = state.language;
-    // Set font family
-    if (state.language === 'ar') {
-      document.body.classList.add('font-arabic');
-      document.body.classList.remove('font-english');
-    } else {
-      document.body.classList.add('font-english');
-      document.body.classList.remove('font-arabic');
-    }
-  }, [state.language]);
+    document.documentElement.dir = language === 'ar' ? 'rtl' : 'ltr';
+    document.documentElement.lang = language;
+    document.body.classList.toggle('font-arabic', language === 'ar');
+    document.body.classList.toggle('font-english', language !== 'ar');
+  }, [language]);
+
+  useEffect(() => {
+    window.scrollTo({ top: 0 });
+  }, [step]);
+
+  const buildFlow = (lang = language) => {
+    setGeneratedFlow(generateFlow({ project: state.project, language: lang }), flowSourceKey(state.project, lang));
+  };
+
+  // Entering the preview: build the bot from the answers, unless the client
+  // already edited it by hand (then the preview offers to rebuild).
+  const goToPreview = () => {
+    const key = flowSourceKey(state.project, language);
+    if (state.stages.length === 0 || (!state.flowEdited && key !== state.flowKey)) buildFlow();
+    setStep(PREVIEW_STEP);
+  };
+
+  // On the preview, an untouched bot follows the answers live: changing an
+  // optional detail or the language rebuilds it shortly after.
+  const currentKey = flowSourceKey(state.project, language);
+  const needsRebuild = step === PREVIEW_STEP && !state.flowEdited && currentKey !== state.flowKey;
+  useEffect(() => {
+    if (!needsRebuild) return undefined;
+    const id = setTimeout(() => buildFlow(), 400);
+    return () => clearTimeout(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [needsRebuild, currentKey]);
+
+  const toggleLanguage = () => setLanguage(language === 'ar' ? 'en' : 'ar');
 
   const handleStartOver = () => {
-    if (window.confirm(t(state.language, 'confirmStartOver'))) resetJourney();
+    if (window.confirm(t(language, 'confirmStartOver'))) resetJourney();
   };
 
-  const toggleLanguage = () => {
-    setLanguage(state.language === 'ar' ? 'en' : 'ar');
-  };
+  const hasDraft = Boolean(state.project.projectName || state.project.niche);
 
   const renderStep = () => {
-    switch (state.step) {
-      case 0:
-        return <Step0Language state={state} setStep={setStep} setLanguage={setLanguage} />;
+    switch (step) {
       case 1:
-        return <Step1Setup state={state} setStep={setStep} updateProject={updateProject} />;
+        return <BusinessStep state={state} updateState={updateState} onBack={() => setStep(0)} onNext={goToPreview} />;
       case 2:
-        return <Step2Goals state={state} setStep={setStep} updateProject={updateProject} />;
+        return (
+          <PreviewStep
+            state={state}
+            currentFlowKey={currentKey}
+            setStages={setStages}
+            updateDetails={updateDetails}
+            rebuildFlow={() => buildFlow()}
+            keepEdits={() => updateState({ flowKey: currentKey })}
+            onBack={() => setStep(1)}
+            onNext={() => setStep(3)}
+          />
+        );
       case 3:
-        return <Step3SmartQuestions state={state} setStep={setStep} updateProject={updateProject} />;
-      case 4:
-        return <Step4Builder state={state} setStep={setStep} updateState={updateState} />;
-      case 5:
-        return <Step5Simulator state={state} setStep={setStep} />;
-      case 6:
-        return <Step6Approval state={state} setStep={setStep} />;
+        return <SendStep state={state} updateContact={updateContact} onBack={() => setStep(PREVIEW_STEP)} onNewRequest={resetJourney} />;
       default:
-        return <Step0Language state={state} setStep={setStep} setLanguage={setLanguage} />;
+        return <WelcomeStep language={language} hasDraft={hasDraft} onStart={() => setStep(1)} />;
     }
   };
 
   return (
-    <div className="min-h-screen relative pb-20 overflow-x-hidden selection:bg-accent/30">
-
-      {/* Top Bar Navigation (Undo / Redo / Lang) */}
-      <header className="fixed top-0 left-0 right-0 p-4 flex justify-between items-center z-50 pointer-events-none">
-        <div className="flex gap-2 pointer-events-auto">
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={undo}
-            disabled={!canUndo}
-            className="bg-surface/50 backdrop-blur"
-            title={t(state.language, 'undo')}
-            aria-label={t(state.language, 'undo')}
-          >
-            <Undo2 size={18} />
+    <div className="min-h-screen flex flex-col overflow-x-hidden selection:bg-accent/30">
+      {/* Top bar: undo / redo / start over, and the language switch */}
+      <header className="sticky top-0 z-50 bg-background/80 backdrop-blur border-b border-border/40">
+        <div className="max-w-6xl mx-auto px-4 py-3 flex justify-between items-center gap-3">
+          <div className="flex gap-1">
+            {step > 0 && (
+              <>
+                <Button variant="ghost" size="sm" onClick={undo} disabled={!canUndo} title={t(language, 'undo')} aria-label={t(language, 'undo')}>
+                  <Undo2 size={18} />
+                </Button>
+                <Button variant="ghost" size="sm" onClick={redo} disabled={!canRedo} title={t(language, 'redo')} aria-label={t(language, 'redo')}>
+                  <Redo2 size={18} />
+                </Button>
+                <Button variant="ghost" size="sm" onClick={handleStartOver} title={t(language, 'startOver')} aria-label={t(language, 'startOver')}>
+                  <RotateCcw size={18} />
+                </Button>
+              </>
+            )}
+          </div>
+          <Button variant="ghost" size="sm" onClick={toggleLanguage} className="font-medium">
+            {language === 'ar' ? 'EN' : 'عربي'}
           </Button>
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={redo}
-            disabled={!canRedo}
-            className="bg-surface/50 backdrop-blur"
-            title={t(state.language, 'redo')}
-            aria-label={t(state.language, 'redo')}
-          >
-            <Redo2 size={18} />
-          </Button>
-          {state.step > 0 && (
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={handleStartOver}
-              className="bg-surface/50 backdrop-blur"
-              title={t(state.language, 'startOver')}
-              aria-label={t(state.language, 'startOver')}
-            >
-              <RotateCcw size={18} />
-            </Button>
-          )}
         </div>
 
-        {state.step > 0 && (
-          <div className="pointer-events-auto">
-            <Button variant="ghost" size="sm" onClick={toggleLanguage} className="bg-surface/50 backdrop-blur font-medium">
-              {state.language === 'ar' ? 'EN' : 'عربي'}
-            </Button>
+        {/* Progress: one segment per screen, current screen named */}
+        {step > 0 && (
+          <div className="max-w-6xl mx-auto px-4 pb-3">
+            <div className="flex gap-1.5" aria-hidden="true">
+              {STEPS.map((_, i) => (
+                <div
+                  key={i}
+                  className={`h-1.5 flex-1 rounded-full transition-all duration-500 ${i + 1 === step ? 'bg-accent shadow-glow' : i + 1 < step ? 'bg-accent/40' : 'bg-surface border border-border/50'}`}
+                />
+              ))}
+            </div>
+            <div className="mt-1.5 text-xs text-secondary">
+              {step}/{STEPS.length} · {t(language, STEPS[step - 1])}
+            </div>
           </div>
         )}
       </header>
 
-      {/* Stepper Indicator (Step 1..Step 6) */}
-      {state.step > 0 && (
-        <div className="w-full pt-20 px-4 md:px-8 max-w-5xl mx-auto mb-8 flex justify-center gap-1 md:gap-2">
-          {[1, 2, 3, 4, 5, 6].map(i => (
-            <div
-              key={i}
-              className={`h-1.5 md:h-2 rounded-full transition-all duration-500 ${i === state.step ? 'w-12 md:w-16 bg-accent shadow-glow' :
-                i < state.step ? 'w-8 bg-accent/40' : 'w-8 bg-surface border border-border/50'
-                }`}
-            />
-          ))}
-        </div>
-      )}
-
-      {/* Main Content Area */}
-      <main className={`w-full max-w-5xl mx-auto px-4 ${state.step === 0 ? 'pt-20 md:pt-32' : ''}`}>
+      <main className="flex-1 w-full max-w-6xl mx-auto px-4 pt-6 md:pt-10">
         {renderStep()}
       </main>
 
-      {/* Persistent Brand Footer */}
-      <footer className="fixed bottom-0 left-0 right-0 p-4 md:p-6 flex justify-center md:justify-start pointer-events-none z-50 bg-gradient-to-t from-background to-transparent">
-        <div className="flex items-center gap-3 opacity-70 hover:opacity-100 transition-opacity pointer-events-auto backdrop-blur-sm rounded-xl p-2 px-4 shadow-[0_0_15px_rgba(0,0,0,0.5)] bg-surface/30">
-          <div className="w-8 h-8 rounded-full bg-accent/20 border border-accent/50 flex items-center justify-center shadow-glow">
-            <div className="w-4 h-4 bg-accent rounded-full animate-pulse" />
-          </div>
-          <span className="text-sm font-medium tracking-wide text-primary">
-            {t(state.language, 'poweredBy')}
-          </span>
+      <footer className="py-6 flex justify-center">
+        <div className="flex items-center gap-3 opacity-70 text-sm text-primary">
+          <span className="w-2.5 h-2.5 bg-accent rounded-full animate-pulse" />
+          {t(language, 'poweredBy')}
         </div>
       </footer>
     </div>
