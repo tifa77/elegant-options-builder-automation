@@ -1,16 +1,43 @@
-# React + Vite
+# Elegant Options · AI client journey
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+One link you send to clients. They answer a few questions, Claude designs a
+WhatsApp / Instagram chatbot journey for their business, they try it on a live
+phone preview, ask for changes in their own words, and approve it. The approved
+journey is saved under their company name and exported for the build team.
 
-Currently, two official plugins are available:
+Clients need no Claude account: the Claude API key lives only on the server.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+## How it works
 
-## React Compiler
+- `src/` React + Vite + Tailwind interface (Arabic first, English too).
+- `api/` Vercel functions.
+  - `POST /api/generate` designs or refines a journey with Claude
+    (`claude-opus-5-5` by default). Without `ANTHROPIC_API_KEY`, or if Claude
+    fails, it falls back to the fixed template generator.
+  - `/api/journeys` saves approved journeys and lists them for the team.
+- `shared/blueprints.js` fixed template per business type: the questions the
+  client sees and the stages Claude must include. Edit this file to change what
+  every restaurant / clinic / salon journey contains.
+- `shared/exporters.js` exports: importable n8n workflow (WhatsApp Cloud API),
+  universal JSON (for ManyChat, Make, developers), WhatsApp API payloads,
+  Markdown script.
+- Team dashboard: `/admin` (password = `ADMIN_PASSWORD`).
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Deploy on Vercel
 
-## Expanding the ESLint configuration
+1. Import this repository in Vercel (framework: Vite).
+2. Environment variables (see `.env.example`): `ANTHROPIC_API_KEY`,
+   `ADMIN_PASSWORD`, optional `CLAUDE_MODEL`, `CLAUDE_EFFORT`,
+   `GENERATION_LIMIT_PER_HOUR`, `VITE_TEAM_WHATSAPP`.
+3. Storage > add **Upstash for Redis** to the project. It sets
+   `KV_REST_API_URL` and `KV_REST_API_TOKEN`; without it saved journeys are
+   lost when the server sleeps.
+4. Redeploy and send clients the site link.
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+## Local development
+
+```bash
+npm install
+cp .env.example .env.local   # fill in what you need
+npm run dev                  # the /api routes run inside the dev server
+```
