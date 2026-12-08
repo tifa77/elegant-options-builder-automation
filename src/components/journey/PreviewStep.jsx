@@ -1,12 +1,13 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
-import { MessageSquare, Instagram, Settings2, AlertTriangle, RotateCcw, List, Clock } from 'lucide-react';
+import { MessageSquare, Instagram, Settings2, AlertTriangle, RotateCcw, List, Clock, ChevronDown, SlidersHorizontal, PencilLine } from 'lucide-react';
 import { Button } from '../ui/Button';
 import { GlassCard } from '../ui/GlassCard';
 import { t } from '../../utils/i18n';
 import { buttonCharLimit, checkFlow, messageCharLimit } from '../../utils/platformLimits';
 import ChatSimulator from './ChatSimulator';
 import AdvancedEditor from './AdvancedEditor';
+import DetailsPanel from './DetailsPanel';
 import { StepHeader, StepNav } from './common';
 
 const TYPE_KEYS = {
@@ -14,11 +15,33 @@ const TYPE_KEYS = {
     'حجز': 'typeBook', 'متابعة': 'typeFollowUp', 'تحويل لموظف': 'typeHandoff', 'إنهاء': 'typeEnd',
 };
 
-const PreviewStep = ({ state, currentFlowKey, setStages, rebuildFlow, keepEdits, onBack, onNext }) => {
+// Collapsed section: closed by default so the first view is just the bot.
+const Disclosure = ({ icon, title, hint, open, onToggle, children }) => (
+    <div className="rounded-2xl border border-border bg-surface/60">
+        <button
+            type="button"
+            onClick={onToggle}
+            aria-expanded={open}
+            className="w-full flex items-center gap-3 p-4 text-start"
+        >
+            <span className="shrink-0 rounded-xl p-2 bg-accent/15 text-accent">{icon}</span>
+            <span className="flex-1 min-w-0">
+                <span className="block font-semibold text-primary">{title}</span>
+                {hint && <span className="block text-sm text-secondary">{hint}</span>}
+            </span>
+            <ChevronDown size={18} className={`shrink-0 text-secondary transition-transform ${open ? 'rotate-180' : ''}`} />
+        </button>
+        {open && <div className="px-4 pb-4 space-y-4">{children}</div>}
+    </div>
+);
+
+const PreviewStep = ({ state, currentFlowKey, setStages, updateDetails, rebuildFlow, keepEdits, onBack, onNext }) => {
     const { language, project, stages, flowEdited, flowKey } = state;
     const tl = (k, v) => t(language, k, v);
     const [simPlatform, setSimPlatform] = useState(project.platform === 'instagram' ? 'instagram' : 'whatsapp');
     const [showAdvanced, setShowAdvanced] = useState(false);
+    const [openPanel, setOpenPanel] = useState(null); // 'details' | 'messages' | null
+    const togglePanel = (name) => setOpenPanel(p => (p === name ? null : name));
     // Restart the preview chat shortly after the client stops editing.
     const [simKey, setSimKey] = useState(0);
     useEffect(() => {
@@ -89,8 +112,24 @@ const PreviewStep = ({ state, currentFlowKey, setStages, rebuildFlow, keepEdits,
                         </div>
                     )}
 
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                        <h2 className="text-xl font-bold text-primary">{tl('previewMessages')}</h2>
+                    <Disclosure
+                        icon={<SlidersHorizontal size={18} />}
+                        title={tl('improveTitle')}
+                        hint={tl('improveHint')}
+                        open={openPanel === 'details'}
+                        onToggle={() => togglePanel('details')}
+                    >
+                        <DetailsPanel state={state} updateDetails={updateDetails} />
+                    </Disclosure>
+
+                    <Disclosure
+                        icon={<PencilLine size={18} />}
+                        title={tl('previewMessages')}
+                        hint={tl('editMessagesHint')}
+                        open={openPanel === 'messages'}
+                        onToggle={() => togglePanel('messages')}
+                    >
+                    <div className="flex flex-wrap items-center justify-end gap-2">
                         <div className="flex gap-2">
                             {flowEdited && !answersChanged && (
                                 <Button size="sm" variant="ghost" icon={<RotateCcw size={14} />} onClick={() => { if (window.confirm(tl('confirmResetFlow'))) rebuildFlow(); }}>
@@ -149,6 +188,7 @@ const PreviewStep = ({ state, currentFlowKey, setStages, rebuildFlow, keepEdits,
                             </GlassCard>
                         );
                     })}
+                    </Disclosure>
                 </div>
             </div>
 

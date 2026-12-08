@@ -2,14 +2,23 @@ import React from 'react';
 import { motion } from 'framer-motion';
 import {
     UtensilsCrossed, Coffee, Stethoscope, Scissors, ShoppingBag, Building2,
-    Dumbbell, BedDouble, GraduationCap, Sparkles, MessageSquare, Instagram, Link as LinkIcon,
+    Dumbbell, BedDouble, GraduationCap, Sparkles, Calendar, Headphones, Star, Users, RotateCcw,
 } from 'lucide-react';
 import { Input } from '../ui/Input';
 import { t } from '../../utils/i18n';
 import { NICHES, getNiche } from '../../data/niches';
-import { StepHeader, StepNav, ChoiceCard, Field } from './common';
+import { StepHeader, StepNav, ChoiceCard, Field, Segmented } from './common';
 
 const ICONS = { UtensilsCrossed, Coffee, Stethoscope, Scissors, ShoppingBag, Building2, Dumbbell, BedDouble, GraduationCap, Sparkles };
+
+const GOALS = [
+    { id: 'appointments', label: 'goalAppointments', icon: Calendar },
+    { id: 'sales', label: 'goalSales', icon: ShoppingBag },
+    { id: 'support', label: 'goalSupport', icon: Headphones },
+    { id: 'newLeads', label: 'goalNewLeads', icon: Users },
+    { id: 'reviews', label: 'goalReviews', icon: Star },
+    { id: 'abandoned', label: 'goalAbandoned', icon: RotateCcw },
+];
 
 const sameSet = (a = [], b = []) => a.length === b.length && a.every(x => b.includes(x));
 
@@ -33,15 +42,13 @@ const BusinessStep = ({ state, updateState, onBack, onNext }) => {
         };
     });
 
-    const platforms = [
-        { id: 'whatsapp', label: t(language, 'whatsapp'), icon: <MessageSquare size={18} /> },
-        { id: 'instagram', label: t(language, 'instagram'), icon: <Instagram size={18} /> },
-        { id: 'both', label: t(language, 'both'), icon: <LinkIcon size={18} /> },
-    ];
+    const goals = project.goals || [];
+    const toggleGoal = (id) => set('goals', goals.includes(id) ? goals.filter(g => g !== id) : [...goals, id]);
 
     const canContinue = project.projectName.trim()
         && project.niche
-        && (project.niche !== 'other' || project.nicheOther.trim());
+        && (project.niche !== 'other' || project.nicheOther.trim())
+        && goals.length > 0;
 
     return (
         <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} className="w-full max-w-3xl mx-auto">
@@ -84,19 +91,38 @@ const BusinessStep = ({ state, updateState, onBack, onNext }) => {
                     )}
                 </Field>
 
+                {project.niche && (
+                    <Field label={`${t(language, 'goalsTitle2')} · ${t(language, 'goalsHint')}`}>
+                        <div className="grid grid-cols-2 md:grid-cols-3 gap-2 md:gap-3">
+                            {GOALS.map(g => {
+                                const Icon = g.icon;
+                                return (
+                                    <ChoiceCard
+                                        key={g.id}
+                                        compact
+                                        multi
+                                        selected={goals.includes(g.id)}
+                                        onClick={() => toggleGoal(g.id)}
+                                        icon={<Icon size={18} />}
+                                        title={t(language, g.label)}
+                                    />
+                                );
+                            })}
+                        </div>
+                    </Field>
+                )}
+
                 <Field label={t(language, 'platformLabel')}>
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-2 md:gap-3">
-                        {platforms.map(p => (
-                            <ChoiceCard
-                                key={p.id}
-                                compact
-                                selected={project.platform === p.id}
-                                onClick={() => set('platform', p.id)}
-                                icon={p.icon}
-                                title={p.label}
-                            />
-                        ))}
-                    </div>
+                    <Segmented
+                        ariaLabel={t(language, 'platformLabel')}
+                        value={project.platform}
+                        onChange={(v) => set('platform', v)}
+                        options={[
+                            { value: 'whatsapp', label: t(language, 'whatsapp') },
+                            { value: 'instagram', label: t(language, 'instagram') },
+                            { value: 'both', label: t(language, 'bothShort') },
+                        ]}
+                    />
                 </Field>
             </div>
 

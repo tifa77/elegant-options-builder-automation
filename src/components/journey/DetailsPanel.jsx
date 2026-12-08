@@ -1,13 +1,13 @@
 import React from 'react';
-import { motion } from 'framer-motion';
 import { Input } from '../ui/Input';
 import { GlassCard } from '../ui/GlassCard';
 import { t } from '../../utils/i18n';
-import { StepHeader, StepNav, Segmented, Field } from './common';
+import { Segmented, Field } from './common';
 
-// Only the questions that matter for the chosen goals are shown. Every
-// answer has a sensible default (see DEFAULT_DETAILS), so nothing blocks Next.
-const DetailsStep = ({ state, updateDetails, onBack, onNext }) => {
+// Optional fine-tuning shown inside the preview. Only the questions that
+// matter for the chosen goals appear, and every answer has a sensible
+// default (see DEFAULT_DETAILS), so the client can skip all of it.
+const DetailsPanel = ({ state, updateDetails }) => {
     const { language, project } = state;
     const d = project.details;
     const goals = project.goals || [];
@@ -15,8 +15,8 @@ const DetailsStep = ({ state, updateDetails, onBack, onNext }) => {
     const tl = (k) => t(language, k);
 
     const Section = ({ title, children }) => (
-        <GlassCard className="space-y-5">
-            <h2 className="text-lg font-bold text-accent">{title}</h2>
+        <GlassCard className="space-y-4 p-4 md:p-5">
+            <h3 className="font-bold text-accent">{title}</h3>
             {children}
         </GlassCard>
     );
@@ -38,10 +38,7 @@ const DetailsStep = ({ state, updateDetails, onBack, onNext }) => {
     };
 
     return (
-        <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} className="w-full max-w-3xl mx-auto">
-            <StepHeader title={tl('detailsTitle')} hint={tl('detailsHint')} />
-
-            <div className="space-y-5">
+            <div className="space-y-4">
                 {Section({
                     title: tl('secGeneral'),
                     children: (
@@ -181,10 +178,7 @@ const DetailsStep = ({ state, updateDetails, onBack, onNext }) => {
                     children: linkInput('reviewLink', tl('reviewLinkLabel')),
                 })}
             </div>
-
-            <StepNav language={language} onBack={onBack} onNext={onNext} />
-        </motion.div>
     );
 };
 
-export default DetailsStep;
+export default DetailsPanel;

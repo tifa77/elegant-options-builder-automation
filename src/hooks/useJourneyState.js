@@ -7,9 +7,11 @@ const MAX_HISTORY = 50;
 const MERGE_WINDOW_MS = 1000;
 const DRAFT_KEY = 'eo_draft_v2';
 const LEGACY_DRAFT_KEY = 'eo_draft';
-const STATE_VERSION = 2;
+const STATE_VERSION = 3;
+// Version 2 had 6 screens; map its saved screen to the 4-screen journey.
+const V2_STEP = { 0: 0, 1: 1, 2: 1, 3: 2, 4: 2, 5: 3 };
 
-// Screens: 0 welcome, 1 business, 2 goals, 3 details, 4 preview, 5 send.
+// Screens: 0 welcome, 1 business + goals, 2 preview (+ optional details), 3 send.
 const defaultState = {
     version: STATE_VERSION,
     language: 'ar',
@@ -33,9 +35,13 @@ const deepClone = (obj) => JSON.parse(JSON.stringify(obj));
 
 const loadDraft = () => {
     // Drafts from the old 7-step wizard have a different shape: drop them.
-    localStorage.removeItem(LEGACY_DRAFT_KEY);
     try {
+        localStorage.removeItem(LEGACY_DRAFT_KEY);
         const saved = JSON.parse(localStorage.getItem(DRAFT_KEY));
+        if (saved?.version === 2) {
+            saved.version = STATE_VERSION;
+            saved.step = V2_STEP[saved.step] ?? 0;
+        }
         if (!saved || saved.version !== STATE_VERSION) return deepClone(defaultState);
         const base = deepClone(defaultState);
         return {
@@ -86,7 +92,7 @@ export const useJourneyState = () => {
     // Auto-save draft
     useEffect(() => {
         const timeout = setTimeout(() => {
-            localStorage.setItem(DRAFT_KEY, JSON.stringify(state));
+            try { localStorage.setItem(DRAFT_KEY, JSON.stringify(state)); } catch { /* storage unavailable */ }
         }, 500);
         return () => clearTimeout(timeout);
     }, [state]);
@@ -136,7 +142,7 @@ export const useJourneyState = () => {
 
     // Clear the saved draft and start a new request from the first screen.
     const resetJourney = useCallback(() => {
-        localStorage.removeItem(DRAFT_KEY);
+        try { localStorage.removeItem(DRAFT_KEY); } catch { /* storage unavailable */ }
         const fresh = { ...deepClone(defaultState), language: stateRef.current.language };
         historyRef.current = [deepClone(contentOf(fresh))];
         indexRef.current = 0;

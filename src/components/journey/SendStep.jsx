@@ -27,8 +27,8 @@ const SendStep = ({ state, updateContact, onBack, onNewRequest }) => {
     const errors = {
         name: !contact.name.trim() ? tl('required') : null,
         phone: !contact.phone.trim() ? tl('required') : !PHONE_RE.test(cleanPhone(contact.phone)) ? tl('phoneInvalid') : null,
-        company: !contact.company.trim() ? tl('required') : null,
-        email: !contact.email.trim() ? tl('required') : !EMAIL_RE.test(contact.email.trim()) ? tl('emailInvalid') : null,
+        // Company and email are optional; an email, when given, must be valid.
+        email: contact.email.trim() && !EMAIL_RE.test(contact.email.trim()) ? tl('emailInvalid') : null,
     };
     const valid = Object.values(errors).every(e => !e);
     const show = (field) => (touched ? errors[field] : null);
@@ -84,8 +84,8 @@ const SendStep = ({ state, updateContact, onBack, onNewRequest }) => {
             <GlassCard className="space-y-5">
                 <Input label={tl('contactName')} autoComplete="name" value={contact.name} onChange={(e) => updateContact('name', e.target.value)} error={show('name')} />
                 <Input label={tl('contactPhone')} type="tel" dir="ltr" autoComplete="tel" placeholder={tl('contactPhonePlaceholder')} value={contact.phone} onChange={(e) => updateContact('phone', e.target.value)} error={show('phone')} />
-                <Input label={tl('contactCompany')} autoComplete="organization" value={contact.company} onChange={(e) => updateContact('company', e.target.value)} error={show('company')} />
-                <Input label={tl('contactEmail')} type="email" dir="ltr" autoComplete="email" value={contact.email} onChange={(e) => updateContact('email', e.target.value)} error={show('email')} />
+                <Input label={`${tl('contactCompany')} ${tl('optional')}`} autoComplete="organization" value={contact.company} onChange={(e) => updateContact('company', e.target.value)} />
+                <Input label={`${tl('contactEmail')} ${tl('optional')}`} type="email" dir="ltr" autoComplete="email" value={contact.email} onChange={(e) => updateContact('email', e.target.value)} error={show('email')} />
                 <div className="flex flex-col gap-1.5">
                     <label htmlFor="contact-notes" className="text-sm font-medium text-secondary">{tl('contactNotes')}</label>
                     <textarea

@@ -263,7 +263,7 @@ Object.assign(dictionary.ar, {
     required: 'مطلوب',
     welcomeTitle: 'صمّم بوت محادثتك في 3 دقائق',
     welcomeSubtitle: 'جاوب على أسئلة بسيطة، ونبني لك بوت واتساب أو إنستقرام تجربه بنفسك قبل ما ترسله لنا.',
-    welcomePoint1: 'اختر نشاطك وأهدافك',
+    welcomePoint1: 'اختر نشاطك (أقل من دقيقة)',
     welcomePoint2: 'جرّب البوت في محاكي حقيقي',
     welcomePoint3: 'أرسل الطلب لفريقنا بضغطة',
     welcomeStart: 'ابدأ',
@@ -329,7 +329,7 @@ Object.assign(dictionary.ar, {
     fieldLocation: 'الموقع',
     fieldEmail: 'البريد',
     previewTitle: 'هذا بوتك، جرّبه',
-    previewHint: 'اضغط الأزرار في المحاكي. وتقدر تعدّل نص أي رسالة أو زر من القائمة.',
+    previewHint: 'جهزناه لك من اختياراتك. اضغط الأزرار وجرّبه، وإذا عجبك اضغط التالي.',
     previewMessages: 'رسائل البوت',
     advancedEdit: 'تعديل متقدم',
     regenerateBanner: 'غيّرت إجاباتك. تبي نحدّث البوت؟ تعديلاتك اليدوية بتنمسح.',
@@ -376,7 +376,7 @@ Object.assign(dictionary.en, {
     required: 'Required',
     welcomeTitle: 'Design your chat bot in 3 minutes',
     welcomeSubtitle: 'Answer a few simple questions and we build a WhatsApp or Instagram bot you can try before you send it to us.',
-    welcomePoint1: 'Pick your business and goals',
+    welcomePoint1: 'Pick your business (under a minute)',
     welcomePoint2: 'Try the bot in a live preview',
     welcomePoint3: 'Send the request to our team in one tap',
     welcomeStart: 'Start',
@@ -442,7 +442,7 @@ Object.assign(dictionary.en, {
     fieldLocation: 'Location',
     fieldEmail: 'Email',
     previewTitle: 'Here is your bot. Try it',
-    previewHint: 'Tap the buttons in the preview. You can edit any message or button text in the list.',
+    previewHint: 'We built it from your choices. Tap the buttons to try it, then press Next if you like it.',
     previewMessages: 'Bot messages',
     advancedEdit: 'Advanced edit',
     regenerateBanner: 'Your answers changed. Rebuild the bot? Your manual edits will be lost.',
@@ -477,6 +477,21 @@ Object.assign(dictionary.en, {
     reopenWhatsApp: 'Open WhatsApp again',
     newRequest: 'Start a new request',
     summaryCopied: 'Copied',
+});
+
+Object.assign(dictionary.ar, {
+    optional: '(اختياري)',
+    bothShort: 'الاثنين',
+    improveTitle: 'حسّن ردود البوت (اختياري)',
+    improveHint: 'أوقات الدوام، الروابط، طريقة الحجز وأسلوب الكلام',
+    editMessagesHint: 'غيّر نص أي رسالة أو زر بنفسك',
+});
+Object.assign(dictionary.en, {
+    optional: '(optional)',
+    bothShort: 'Both',
+    improveTitle: 'Improve the replies (optional)',
+    improveHint: 'Opening hours, links, booking method and tone',
+    editMessagesHint: 'Change the text of any message or button',
 });
 
 export const t = (lang, key, vars) => {

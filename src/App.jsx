@@ -7,19 +7,17 @@ import { Button } from './components/ui/Button';
 
 import WelcomeStep from './components/journey/WelcomeStep';
 import BusinessStep from './components/journey/BusinessStep';
-import GoalsStep from './components/journey/GoalsStep';
-import DetailsStep from './components/journey/DetailsStep';
 import PreviewStep from './components/journey/PreviewStep';
 import SendStep from './components/journey/SendStep';
 
 // Screens after the welcome screen, shown in the progress bar.
-const STEPS = ['stepBusiness', 'stepGoals', 'stepDetails', 'stepPreview', 'stepSend'];
-const PREVIEW_STEP = 4;
+const STEPS = ['stepBusiness', 'stepPreview', 'stepSend'];
+const PREVIEW_STEP = 2;
 
 const App = () => {
   const {
     state, canUndo, canRedo, undo, redo, setLanguage, setStep, updateState,
-    updateProject, updateDetails, updateContact, setStages, setGeneratedFlow, resetJourney,
+    updateDetails, updateContact, setStages, setGeneratedFlow, resetJourney,
   } = useJourneyState();
   const { language, step } = state;
 
@@ -47,12 +45,18 @@ const App = () => {
     setStep(PREVIEW_STEP);
   };
 
-  const toggleLanguage = () => {
-    const next = language === 'ar' ? 'en' : 'ar';
-    setLanguage(next);
-    // An untouched generated bot follows the interface language.
-    if (step === PREVIEW_STEP && !state.flowEdited) buildFlow(next);
-  };
+  // On the preview, an untouched bot follows the answers live: changing an
+  // optional detail or the language rebuilds it shortly after.
+  const currentKey = flowSourceKey(state.project, language);
+  const needsRebuild = step === PREVIEW_STEP && !state.flowEdited && currentKey !== state.flowKey;
+  useEffect(() => {
+    if (!needsRebuild) return undefined;
+    const id = setTimeout(() => buildFlow(), 400);
+    return () => clearTimeout(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [needsRebuild, currentKey]);
+
+  const toggleLanguage = () => setLanguage(language === 'ar' ? 'en' : 'ar');
 
   const handleStartOver = () => {
     if (window.confirm(t(language, 'confirmStartOver'))) resetJourney();
@@ -63,24 +67,21 @@ const App = () => {
   const renderStep = () => {
     switch (step) {
       case 1:
-        return <BusinessStep state={state} updateState={updateState} onBack={() => setStep(0)} onNext={() => setStep(2)} />;
+        return <BusinessStep state={state} updateState={updateState} onBack={() => setStep(0)} onNext={goToPreview} />;
       case 2:
-        return <GoalsStep state={state} updateProject={updateProject} onBack={() => setStep(1)} onNext={() => setStep(3)} />;
-      case 3:
-        return <DetailsStep state={state} updateDetails={updateDetails} onBack={() => setStep(2)} onNext={goToPreview} />;
-      case 4:
         return (
           <PreviewStep
             state={state}
-            currentFlowKey={flowSourceKey(state.project, language)}
+            currentFlowKey={currentKey}
             setStages={setStages}
+            updateDetails={updateDetails}
             rebuildFlow={() => buildFlow()}
-            keepEdits={() => updateState({ flowKey: flowSourceKey(state.project, language) })}
-            onBack={() => setStep(3)}
-            onNext={() => setStep(5)}
+            keepEdits={() => updateState({ flowKey: currentKey })}
+            onBack={() => setStep(1)}
+            onNext={() => setStep(3)}
           />
         );
-      case 5:
+      case 3:
         return <SendStep state={state} updateContact={updateContact} onBack={() => setStep(PREVIEW_STEP)} onNewRequest={resetJourney} />;
       default:
         return <WelcomeStep language={language} hasDraft={hasDraft} onStart={() => setStep(1)} />;
