@@ -3,6 +3,7 @@ import { AnimatePresence } from 'framer-motion';
 import { useStudio, briefOf } from './lib/useStudio';
 import { strings, num } from './lib/i18n';
 import { generateJourney, refineJourney, saveJourney } from './lib/api';
+import { sanitizeStages } from '../shared/journey.js';
 import { Atmosphere, Monogram } from './components/ui';
 import Intro from './screens/Intro';
 import Identity from './screens/Identity';
@@ -63,6 +64,17 @@ const App = () => {
     }
   };
 
+  // Direct edits from the journey map (text, options, routes, delete).
+  const editStages = (stages) => {
+    setError('');
+    set(s => ({ journey: { ...s.journey, stages: sanitizeStages(stages, s.platform) } }));
+  };
+
+  // AI rework of a single stage, leaving the rest as it is.
+  const aiEditStage = (stage, request) => refine(
+    `Change only the stage "${stage.title}" (id: ${stage.id}): ${request}. Keep every other stage exactly as it is.`,
+  );
+
   const confirm = async () => {
     const saved = await saveJourney({ ...briefOf(state), contact: state.contact, journey: state.journey }, state.saved);
     set({ saved: { slug: saved.slug, editKey: saved.editKey }, screen: 'done' });
@@ -87,7 +99,7 @@ const App = () => {
       case 'reveal':
         return (
           <Reveal key="reveal" lang={lang} state={state} busy={busy} error={error}
-            onRefine={refine} onRegenerate={design} onApprove={() => go('approve')} onBack={() => go('details')} />
+            onRefine={refine} onEditStages={editStages} onAiEditStage={aiEditStage} onRegenerate={design} onApprove={() => go('approve')} onBack={() => go('details')} />
         );
       case 'approve':
         return <Approve key="approve" lang={lang} state={state} setContact={setContact} onBack={() => go('reveal')} onConfirm={confirm} />;

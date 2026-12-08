@@ -6,7 +6,7 @@ import Phone from '../components/Phone';
 import Blueprint from '../components/Blueprint';
 import { Screen, GoldButton, GhostButton, Ornament } from '../components/ui';
 
-const Reveal = ({ lang, state, onRefine, onRegenerate, onApprove, onBack, busy, error }) => {
+const Reveal = ({ lang, state, onRefine, onEditStages, onAiEditStage, onRegenerate, onApprove, onBack, busy, error }) => {
     const S = strings(lang);
     const { journey } = state;
     const [request, setRequest] = useState('');
@@ -59,8 +59,8 @@ const Reveal = ({ lang, state, onRefine, onRegenerate, onApprove, onBack, busy, 
                             <h2 className="font-display text-2xl text-ivory">{S.blueprint}</h2>
                             <span className="text-sm text-mist">{S.stagesCount(num(stages.length, lang))}</span>
                         </div>
-                        <div className={`transition-opacity duration-500 ${busy ? 'opacity-40' : ''}`}>
-                            <Blueprint stages={stages} language={lang} />
+                        <div className={`transition-opacity duration-500 ${busy ? 'pointer-events-none opacity-60' : ''}`}>
+                            <Blueprint stages={stages} language={lang} platform={state.platform} onChange={onEditStages} onAiEdit={onAiEditStage} busy={busy} error={error} />
                         </div>
                         <p className="mt-7 flex items-center gap-2 border-t border-line pt-5 text-xs text-smoke">
                             <BadgeCheck size={14} className="text-gold-400" /> {journey?.source === 'ai' ? S.aiNote : S.templateNote}
