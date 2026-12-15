@@ -66,10 +66,10 @@ export default async function handler(req, res) {
         language: r.language === 'en' ? 'en' : 'ar',
         goals: (Array.isArray(r.goals) ? r.goals : []).map(g => cleanText(g, 30)).slice(0, 10),
         details: Object.fromEntries(Object.entries(r.details || {}).filter(([, v]) => typeof v === 'string').map(([k, v]) => [cleanText(k, 30), cleanText(v, 300)])),
-        notes: cleanText(r.notes, 800),
+        notes: cleanText(r.notes, 2000),
         contact,
         journey: {
-            stages: sanitizeStages(r.journey?.stages, platform),
+            stages: sanitizeStages(r.journey?.stages, platform, r.language === 'en' ? 'en' : 'ar'),
             summary: cleanText(r.journey?.summary, 400),
             highlights: (r.journey?.highlights || []).slice(0, 5).map(h => cleanText(h, 60)),
             source: r.journey?.source === 'ai' ? 'ai' : 'template',

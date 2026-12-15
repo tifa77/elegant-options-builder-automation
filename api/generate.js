@@ -26,7 +26,7 @@ const cleanBrief = (b = {}) => {
         platform: ['whatsapp', 'instagram', 'both'].includes(b.platform) ? b.platform : 'whatsapp',
         goals: (Array.isArray(b.goals) ? b.goals : []).filter(g => GOAL_IDS.includes(g)),
         details,
-        notes: cleanText(b.notes, 800),
+        notes: cleanText(b.notes, 2000),
         language: b.language === 'en' ? 'en' : 'ar',
     };
 };
@@ -36,7 +36,7 @@ const templateJourney = (brief) => {
     const stages = sanitizeStages(generateFlow({
         project: { projectName: brief.company, niche: brief.niche, platform: brief.platform, goals: brief.goals, details: brief.details },
         language: brief.language,
-    }), brief.platform);
+    }), brief.platform, brief.language);
     const niche = getNiche(brief.niche).name[brief.language];
     return {
         stages,
@@ -44,8 +44,8 @@ const templateJourney = (brief) => {
             ? `مساعد ذكي لـ${brief.company} يرحّب بعملائك ويوجّههم حسب احتياجهم على مدار الساعة. مبني على قالب ${niche} المعتمد لدينا.`
             : `A smart assistant for ${brief.company} that welcomes your customers and guides them around the clock. Built on our ${niche} template.`,
         highlights: ar
-            ? ['رد فوري ٢٤/٧', 'قائمة ترحيب ذكية', 'تحويل سلس لموظف']
-            : ['Instant replies 24/7', 'Smart welcome menu', 'Smooth hand-off to staff'],
+            ? ['رد فوري 24 ساعة', 'قائمة ترحيب ذكية', 'تحويل سلس لموظف']
+            : ['Instant replies, 24 hours a day', 'Smart welcome menu', 'Smooth hand-off to staff'],
     };
 };
 
@@ -58,7 +58,7 @@ export default async function handler(req, res) {
     if (!brief.company) return send(res, 400, { error: 'company is required' });
     if (!brief.goals.length) brief.goals = getNiche(brief.niche).goals;
     const request = cleanText(body.request, 600);
-    const current = request && Array.isArray(body.current) ? sanitizeStages(body.current, brief.platform) : null;
+    const current = request && Array.isArray(body.current) ? sanitizeStages(body.current, brief.platform, brief.language) : null;
 
     if (!aiEnabled()) {
         if (current) return send(res, 503, { error: 'ai_unavailable' });
@@ -74,7 +74,7 @@ export default async function handler(req, res) {
 
     try {
         const out = await writeJourney({ brief, current, request });
-        const stages = sanitizeStages(out.stages, brief.platform);
+        const stages = sanitizeStages(out.stages, brief.platform, brief.language);
         if (stages.length < 2) throw new Error('Journey too short');
         return send(res, 200, {
             stages,

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Sparkles, HelpCircle, PenLine, Info, CalendarCheck, BellRing, Headset, Flag, CornerDownLeft, Link2, Pencil, Plus, X, Trash2, Wand2, Check, Loader2 } from 'lucide-react';
 import { strings, num } from '../lib/i18n';
@@ -193,9 +193,25 @@ const Blueprint = ({ stages, language, platform = 'whatsapp', onChange, onAiEdit
                 {stages.map((s, i) => {
                     const Icon = ICONS[s.type] || Info;
                     const isOpen = editing?.id === s.id;
+                    const newSection = s.section && s.section !== stages[i - 1]?.section;
+                    const sectionSize = newSection ? stages.slice(i).findIndex(x => x.section !== s.section) : 0;
                     return (
+                        <Fragment key={s.id}>
+                        {newSection && (
+                            <motion.li
+                                initial={{ opacity: 0 }} animate={{ opacity: 1 }}
+                                transition={{ delay: Math.min(0.1 + i * 0.05, 0.8), duration: 0.6 }}
+                                className={`relative flex items-center gap-4 pb-5 ${i > 0 ? 'pt-4' : ''}`}
+                            >
+                                <span className="relative z-10 flex w-10 shrink-0 justify-center">
+                                    <span className="h-3 w-3 rotate-45 border border-gold-200 bg-gold-300/30 shadow-[0_0_0_5px_rgba(6,6,7,1),0_0_14px_rgba(233,211,160,.6)]" />
+                                </span>
+                                <span dir="auto" className="font-display text-[15px] tracking-wide text-gold-100">{s.section}</span>
+                                <span className="h-px flex-1 bg-gradient-to-l from-transparent to-gold-300/30 rtl:bg-gradient-to-r" />
+                                <span className="text-[11px] text-smoke">{S.stagesCount(num(sectionSize === -1 ? stages.length - i : sectionSize, language))}</span>
+                            </motion.li>
+                        )}
                         <motion.li
-                            key={s.id}
                             initial={{ opacity: 0, x: language === 'ar' ? 16 : -16 }}
                             animate={{ opacity: 1, x: 0 }}
                             transition={{ delay: Math.min(0.15 + i * 0.05, 0.8), duration: 0.6, ease: [0.2, 0.8, 0.2, 1] }}
@@ -269,6 +285,7 @@ const Blueprint = ({ stages, language, platform = 'whatsapp', onChange, onAiEdit
                                 </AnimatePresence>
                             </div>
                         </motion.li>
+                        </Fragment>
                     );
                 })}
             </ol>

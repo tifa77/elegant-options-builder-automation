@@ -1,4 +1,13 @@
 // Interface text. Arabic first; English mirrors every key.
+
+// Arabic counted nouns: 1, 2, 3-10 and 11+ take different forms. `n` may
+// already be in Arabic-Indic digits.
+const arCount = (n, one, two, few, many) => {
+    const v = Number(String(n).replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)));
+    if (v === 1) return one;
+    if (v === 2) return two;
+    return `${n} ${v >= 3 && v <= 10 ? few : many}`;
+};
 const STRINGS = {
     ar: {
         brand: 'Elegant Options',
@@ -8,9 +17,9 @@ const STRINGS = {
         steps: ['الهوية', 'التفاصيل', 'التصميم', 'الاعتماد'],
 
         introEyebrow: 'تجربة خاصة لعملائنا',
-        introTitle1: 'مساعدك الذكي',
-        introTitle2: 'يُصمَّم لك الآن',
-        introBody: 'أجب عن أسئلة قليلة، ويصمّم الذكاء الاصطناعي رحلة محادثة كاملة لعملائك على واتساب وإنستقرام. جرّبها بنفسك قبل أن نبنيها.',
+        introTitle1: 'مساعدنا الذكي',
+        introTitle2: 'لبناء مسار الأتمتة',
+        introBody: 'اشرح مشروعك بكلماتك، ويبني الذكاء الاصطناعي مسار المحادثة كاملاً لعملائك على واتساب وإنستقرام ويقسّمه لك. جرّبه بنفسك قبل أن نبنيه.',
         introCta: 'ابدأ التصميم',
         introResume: 'أكمل من حيث توقفت',
         introNew: 'ابدأ من جديد',
@@ -37,8 +46,11 @@ const STRINGS = {
             abandoned: 'متابعة من لم يكمل الطلب',
         },
         optional: 'اختياري',
-        notesLabel: 'شيء تحب المساعد يعرفه؟',
-        notesPh: 'مثال: عندنا عرض خاص يوم الجمعة، ونبي نركز على الحجوزات العائلية',
+        describeTitle: 'اشرح مشروعك',
+        describeBody: 'اكتب بكلماتك: وش نوع مشروعك، وش خدماتك، ووش تبي المساعد يسوي لعملائك. الذكاء الاصطناعي يبني المسار ويقسّمه لك.',
+        describePh: 'مثال: عندنا صالون نسائي في الرياض، نقدم قص وصبغة ومكياج عرايس. نبي المساعد يستقبل الحجوزات، يرسل الأسعار، ويحوّل طلبات العرايس لموظفة مختصة، ويذكّر العميلة بموعدها.',
+        describeTips: ['نوع المشروع', 'الخدمات أو المنتجات', 'وش يسوي المساعد', 'متى يحوّل لموظف'],
+        moreDetails: 'تفاصيل إضافية',
         design: 'صمّم مساعدي',
 
         craftTitle: 'نصمّم مساعدك',
@@ -49,7 +61,8 @@ const STRINGS = {
         revealTitle: (c) => `مساعد ${c}`,
         tryIt: 'جرّبه كأنك عميل',
         blueprint: 'خريطة الرحلة',
-        stagesCount: (n) => `${n} مراحل`,
+        stagesCount: (n) => arCount(n, 'مرحلة واحدة', 'مرحلتان', 'مراحل', 'مرحلة'),
+        sectionsCount: (n) => arCount(n, 'قسم واحد', 'قسمان', 'أقسام', 'قسماً'),
         refineLabel: 'تبي تعديل؟ اكتبه بكلماتك',
         refinePh: 'مثال: أضف خيار الطلبات الكبيرة للمناسبات',
         refine: 'عدّل التصميم',
@@ -151,9 +164,9 @@ const STRINGS = {
         steps: ['Identity', 'Details', 'Design', 'Approve'],
 
         introEyebrow: 'A private experience for our clients',
-        introTitle1: 'Your AI assistant,',
-        introTitle2: 'designed right now',
-        introBody: 'Answer a few questions and AI designs a complete conversation journey for your customers on WhatsApp and Instagram. Try it yourself before we build it.',
+        introTitle1: 'Our AI assistant',
+        introTitle2: 'builds your automation journey',
+        introBody: 'Describe your project in your own words and AI builds and organises the full conversation journey for your customers on WhatsApp and Instagram. Try it yourself before we build it.',
         introCta: 'Start designing',
         introResume: 'Continue where you left off',
         introNew: 'Start over',
@@ -180,8 +193,11 @@ const STRINGS = {
             abandoned: 'Follow up unfinished orders',
         },
         optional: 'Optional',
-        notesLabel: 'Anything the assistant should know?',
-        notesPh: 'e.g. We run a Friday special and focus on family bookings',
+        describeTitle: 'Describe your project',
+        describeBody: 'In your own words: what your business is, what you offer, and what the assistant should do for your customers. AI builds the journey and organises it for you.',
+        describePh: 'e.g. We are a ladies’ salon in Riyadh offering haircuts, colour and bridal make-up. The assistant should take bookings, send prices, pass bridal requests to a specialist and remind clients of their appointment.',
+        describeTips: ['Business type', 'Services or products', 'What the assistant does', 'When to hand over to staff'],
+        moreDetails: 'More details',
         design: 'Design my assistant',
 
         craftTitle: 'Designing your assistant',
@@ -192,7 +208,8 @@ const STRINGS = {
         revealTitle: (c) => `${c} assistant`,
         tryIt: 'Try it as a customer',
         blueprint: 'Journey map',
-        stagesCount: (n) => `${n} stages`,
+        stagesCount: (n) => `${n} ${String(n) === '1' ? 'stage' : 'stages'}`,
+        sectionsCount: (n) => `${n} sections`,
         refineLabel: 'Want a change? Describe it',
         refinePh: 'e.g. Add an option for large event orders',
         refine: 'Refine design',

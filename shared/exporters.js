@@ -104,8 +104,13 @@ export const toMarkdown = (record) => {
         `**${ar ? 'المنصة' : 'Platform'}:** ${record.platform}`,
         '',
     ];
+    let section = null;
     stages.forEach((s, i) => {
-        lines.push(`## ${i + 1}. ${s.title}  \`${s.id}\``, '', `> ${String(s.message).replace(/\n/g, '\n> ')}`, '');
+        if (s.section && s.section !== section) {
+            section = s.section;
+            lines.push(`## ${section}`, '');
+        }
+        lines.push(`### ${i + 1}. ${s.title}  \`${s.id}\``, '', `> ${String(s.message).replace(/\n/g, '\n> ')}`, '');
         (s.quickReplies || []).forEach(q => lines.push(`- **${q.label}** ${routeText(q.next, stages, ar)}`));
         if (!(s.quickReplies || []).length && !ENDS_CHAT.includes(s.type)) {
             lines.push(`- _${ar ? 'بعد رد العميل' : 'After the customer replies'}_ ${routeText(s.defaultNext, stages, ar)}`);

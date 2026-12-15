@@ -43,9 +43,10 @@ export const JOURNEY_SCHEMA = {
             items: {
                 type: 'object',
                 additionalProperties: false,
-                required: ['id', 'title', 'type', 'message', 'display', 'quickReplies', 'defaultNext', 'trigger'],
+                required: ['id', 'section', 'title', 'type', 'message', 'display', 'quickReplies', 'defaultNext', 'trigger'],
                 properties: {
                     id: { type: 'string', description: 'snake_case ASCII id, unique' },
+                    section: { type: 'string', description: 'Short name of the part of the journey this stage belongs to, in the journey language' },
                     title: { type: 'string', description: 'Short stage name in the journey language' },
                     type: { type: 'string', enum: STAGE_TYPES },
                     message: { type: 'string' },
@@ -86,7 +87,7 @@ const asciiId = (s, fallback) => {
 // Make any journey (from the AI, an old save, or hand edits) safe to play and
 // export: unique ids, routes that point at real stages, button counts and
 // label lengths within the platform limits.
-export const sanitizeStages = (rawStages, platform = 'whatsapp') => {
+export const sanitizeStages = (rawStages, platform = 'whatsapp', lang = 'ar') => {
     const list = Array.isArray(rawStages) ? rawStages.slice(0, 40) : [];
     const platforms = platformsOf(platform);
     const usesWhatsApp = platforms.includes('whatsapp');
@@ -127,6 +128,7 @@ export const sanitizeStages = (rawStages, platform = 'whatsapp') => {
             });
         const stage = {
             id: s.id,
+            section: clip(s.section || sectionFor(s.id, lang), 40),
             title: clip(s.title || s.id, 60),
             type: STAGE_TYPES.includes(s.type) ? s.type : 'عرض',
             message: clip(s.message, messageMax),
@@ -137,6 +139,23 @@ export const sanitizeStages = (rawStages, platform = 'whatsapp') => {
         if (s.trigger === 'followup') stage.trigger = 'followup';
         return stage;
     });
+};
+
+// Section names for journeys that came without them (templates, older
+// saves), from the stage id prefix.
+const SECTIONS = [
+    [/^welcome/, { ar: 'الترحيب', en: 'Welcome' }],
+    [/^appt/, { ar: 'الحجوزات', en: 'Bookings' }],
+    [/^sales/, { ar: 'الطلبات', en: 'Orders' }],
+    [/^(support|sup_)/, { ar: 'خدمة العملاء', en: 'Customer care' }],
+    [/^lead/, { ar: 'عملاء جدد', en: 'New customers' }],
+    [/^rev/, { ar: 'التقييمات', en: 'Reviews' }],
+    [/^follow/, { ar: 'المتابعة', en: 'Follow-up' }],
+    [/^agent/, { ar: 'فريق العمل', en: 'Your team' }],
+];
+export const sectionFor = (id, lang = 'ar') => {
+    const hit = SECTIONS.find(([re]) => re.test(id));
+    return hit ? hit[1][lang === 'en' ? 'en' : 'ar'] : '';
 };
 
 // URL-safe-ish key for a company: keeps Arabic letters, adds a short random

@@ -1,9 +1,11 @@
 import { motion } from 'framer-motion';
-import { ArrowRight, Wand2, CalendarCheck, ShoppingBag, MessagesSquare, Star, UserPlus, BellRing } from 'lucide-react';
-import { strings } from '../lib/i18n';
+import { ArrowRight, Wand2, CalendarCheck, ShoppingBag, MessagesSquare, Star, UserPlus, BellRing, Sparkles } from 'lucide-react';
+import { strings, num } from '../lib/i18n';
 import { GOAL_IDS } from '../../shared/niches.js';
 import { questionsFor } from '../../shared/blueprints.js';
-import { Screen, StepHeading, GoldButton, GhostButton, Label } from '../components/ui';
+import { Screen, StepHeading, GoldButton, GhostButton, Label, Ornament } from '../components/ui';
+
+const NOTES_MAX = 2000;
 
 const GOAL_ICONS = { appointments: CalendarCheck, sales: ShoppingBag, support: MessagesSquare, reviews: Star, newLeads: UserPlus, abandoned: BellRing };
 
@@ -16,6 +18,44 @@ const Details = ({ lang, state, set, setDetail, onBack, onDesign }) => {
     return (
         <Screen>
             <StepHeading index={2} total={4} eyebrow={S.steps[1]} title={S.qTitle} body={S.qBody} lang={lang} />
+
+            {/* The client's own description: the main brief for the AI. */}
+            <motion.div {...reveal(0)} className="glass relative mb-14 overflow-hidden rounded-[1.75rem] p-6 md:p-9">
+                <div className="pointer-events-none absolute -top-24 end-[-10%] h-64 w-64 rounded-full bg-[radial-gradient(circle,rgba(201,163,94,.22),transparent_65%)] blur-2xl" aria-hidden="true" />
+                <div className="relative">
+                    <div className="mb-3 flex items-center gap-3">
+                        <span className="flex h-10 w-10 items-center justify-center rounded-full border border-gold-300/40 bg-gold-300/10">
+                            <Sparkles size={17} className="text-gold-100" strokeWidth={1.5} />
+                        </span>
+                        <h2 className={`font-display text-2xl text-ivory md:text-3xl ${lang === 'en' ? 'font-serif' : ''}`}>{S.describeTitle}</h2>
+                    </div>
+                    <p className="mb-5 max-w-2xl text-sm leading-relaxed text-mist md:text-base">{S.describeBody}</p>
+                    <textarea
+                        dir="auto"
+                        className="lux-field min-h-[190px] resize-y text-[15.5px] leading-loose md:text-base"
+                        value={state.notes}
+                        onChange={e => set({ notes: e.target.value })}
+                        placeholder={S.describePh}
+                        maxLength={NOTES_MAX}
+                    />
+                    <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+                        <div className="flex flex-wrap gap-1.5">
+                            {S.describeTips.map(tip => (
+                                <span key={tip} className="inline-flex items-center gap-1.5 rounded-full border border-line px-3 py-1 text-xs text-mist">
+                                    <span className="h-1 w-1 rotate-45 bg-gold-300" /> {tip}
+                                </span>
+                            ))}
+                        </div>
+                        <span className="text-xs text-smoke">{num(state.notes.length, lang)}/{num(NOTES_MAX, lang)}</span>
+                    </div>
+                </div>
+            </motion.div>
+
+            <div className="mb-10 flex items-center gap-4">
+                <span className="eyebrow">{S.moreDetails}</span>
+                <span className="h-px flex-1 bg-line" />
+                <Ornament />
+            </div>
 
             <motion.div {...reveal(0)}>
                 <Label>{S.goalsLabel}</Label>
@@ -58,15 +98,9 @@ const Details = ({ lang, state, set, setDetail, onBack, onDesign }) => {
                 ))}
             </div>
 
-            <motion.div {...reveal(questions.length + 1)} className="mt-12 max-w-3xl">
-                <Label optional optionalText={S.optional}>{S.notesLabel}</Label>
-                <textarea className="lux-field min-h-[110px] resize-none leading-relaxed" value={state.notes}
-                    onChange={e => set({ notes: e.target.value })} placeholder={S.notesPh} maxLength={800} />
-            </motion.div>
-
             <div className="mt-16 flex items-center justify-between gap-3">
                 <GhostButton onClick={onBack}><ArrowRight size={17} className="ltr:rotate-180" /> {S.back}</GhostButton>
-                <GoldButton onClick={onDesign} disabled={!state.goals.length}><Wand2 size={18} /> {S.design}</GoldButton>
+                <GoldButton onClick={onDesign} disabled={!state.goals.length && !state.notes.trim()}><Wand2 size={18} /> {S.design}</GoldButton>
             </div>
         </Screen>
     );

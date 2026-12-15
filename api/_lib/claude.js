@@ -24,7 +24,9 @@ You receive a client brief and a fixed blueprint for the client's business type.
 Journey rules
 - The first stage is the welcome stage (type "ترحيب") with a menu of buttons, one per goal the client chose, plus "talk to an agent" when support is not a goal.
 - Include every stage listed in the blueprint's mustHave, adapted to the client's answers. Skip a mustHave stage only when an answer makes it impossible (for example no delivery stage when the client only offers pickup).
-- Keep it focused: 6 to 16 stages. Every stage must be reachable from the welcome stage, except a stage with trigger "followup", which the business sends on its own.
+- The client's own description (clientDescription) is the most important input: build the journey around what they say they need, their services and their wording. Use the answers and the blueprint to fill the gaps.
+- Organise the journey into 2 to 6 sections (for example: الترحيب، الحجوزات، الطلبات، خدمة العملاء، التقييمات) by giving every stage a short section name; stages of one section come one after another, the welcome stage is its own first section.
+- Keep it focused: 6 to 18 stages. Every stage must be reachable from the welcome stage, except a stage with trigger "followup", which the business sends on its own.
 - Routes: buttons use next.kind "goToStage" with a stageId that exists, "sendLink" with a URL, "handoffHuman", or "endChat". Stages without buttons continue with defaultNext once the customer replies. Unused stageId/url fields are "".
 - Stage types: "ترحيب" welcome, "تأهيل" a question with options, "جمع بيانات" waits for the customer to type details, "عرض" information, "حجز" booking, "متابعة" follow-up, "تحويل لموظف" hands the chat to a person and ends the bot's part, "إنهاء" closes the conversation.
 - Info stages ("عرض") should end with buttons back to the main menu or to an agent so the customer is never stuck.
@@ -34,7 +36,7 @@ Journey rules
 
 Writing rules
 - Write every message, title, label, summary and highlight in the journey language. Arabic: when the tone is "friendly" write natural Gulf (Saudi/Kuwaiti) dialect; when "formal" or "short" write polished Modern Standard Arabic.
-- Sound like a luxury brand's concierge: warm, confident, concise. Use emojis sparingly and only in the friendly tone.
+- Sound like a luxury brand's concierge: warm, confident, concise. Use emojis sparingly and only in the friendly tone. Never write "24/7": in Arabic write "24 ساعة", in English "24 hours a day".
 - Never invent facts: no prices, addresses, phone numbers, dates or links the brief does not give. Where one is needed and missing, write a clear placeholder in square brackets, such as [رابط المنيو] or [Menu link].
 - Use the client's own services, links and notes wherever they fit.
 - Healthcare: never give medical advice.
@@ -60,7 +62,7 @@ const describeBrief = (brief) => {
             menuOrStoreLink: d.storeLink || '',
             bookingLink: d.bookingLink || '',
         },
-        clientNotes: brief.notes || '',
+        clientDescription: brief.notes || '',
         blueprint: { mustHave: blueprint.mustHave, guidance: blueprint.guidance },
         platformLimits: LIMITS,
     };

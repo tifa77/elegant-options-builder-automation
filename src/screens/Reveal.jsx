@@ -11,6 +11,7 @@ const Reveal = ({ lang, state, onRefine, onEditStages, onAiEditStage, onRegenera
     const { journey } = state;
     const [request, setRequest] = useState('');
     const stages = journey?.stages || [];
+    const sections = new Set(stages.map(s => s.section).filter(Boolean)).size;
     // Restart the phone whenever the journey changes.
     const phoneKey = JSON.stringify(stages).length + stages.map(s => s.id).join('|') + lang;
 
@@ -57,7 +58,9 @@ const Reveal = ({ lang, state, onRefine, onEditStages, onAiEditStage, onRegenera
                     <div className="glass rounded-[1.75rem] p-6 md:p-8">
                         <div className="mb-7 flex items-center justify-between">
                             <h2 className="font-display text-2xl text-ivory">{S.blueprint}</h2>
-                            <span className="text-sm text-mist">{S.stagesCount(num(stages.length, lang))}</span>
+                            <span className="text-sm text-mist">
+                                {sections > 1 && <>{S.sectionsCount(num(sections, lang))} · </>}{S.stagesCount(num(stages.length, lang))}
+                            </span>
                         </div>
                         <div className={`transition-opacity duration-500 ${busy ? 'pointer-events-none opacity-60' : ''}`}>
                             <Blueprint stages={stages} language={lang} platform={state.platform} onChange={onEditStages} onAiEdit={onAiEditStage} busy={busy} error={error} />

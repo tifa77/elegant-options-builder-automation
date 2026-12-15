@@ -67,7 +67,7 @@ const App = () => {
   // Direct edits from the journey map (text, options, routes, delete).
   const editStages = (stages) => {
     setError('');
-    set(s => ({ journey: { ...s.journey, stages: sanitizeStages(stages, s.platform) } }));
+    set(s => ({ journey: { ...s.journey, stages: sanitizeStages(stages, s.platform, s.language) } }));
   };
 
   // AI rework of a single stage, leaving the rest as it is.

@@ -21,11 +21,11 @@ const previewJourney = async (brief) => {
     const { sanitizeStages } = await import('../../shared/journey.js');
     const ar = brief.language !== 'en';
     return {
-        stages: sanitizeStages(generateFlow({ project: { ...brief, projectName: brief.company }, language: brief.language }), brief.platform),
+        stages: sanitizeStages(generateFlow({ project: { ...brief, projectName: brief.company }, language: brief.language }), brief.platform, brief.language),
         summary: ar
             ? `مساعد ذكي لـ${brief.company} يرحّب بعملائك ويوجّههم حسب احتياجهم على مدار الساعة.`
             : `A smart assistant for ${brief.company} that welcomes and guides your customers around the clock.`,
-        highlights: ar ? ['رد فوري ٢٤/٧', 'قائمة ترحيب ذكية', 'تحويل سلس لموظف'] : ['Instant replies 24/7', 'Smart welcome menu', 'Smooth hand-off'],
+        highlights: ar ? ['رد فوري 24 ساعة', 'قائمة ترحيب ذكية', 'تحويل سلس لموظف'] : ['Instant replies, 24 hours a day', 'Smart welcome menu', 'Smooth hand-off'],
         source: 'template',
     };
 };
