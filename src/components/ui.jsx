@@ -66,11 +66,12 @@ export const Logo = ({ size = 40, className = '' }) => {
     );
 };
 
-// Logo on a pearl medallion, so the navy mark reads on the dark page.
+// Logo with no backdrop; a soft light halo keeps the navy mark readable on the dark page.
 export const LogoMedallion = ({ size = 40, className = '' }) => (
-    <span className={`relative inline-flex shrink-0 items-center justify-center rounded-full bg-[radial-gradient(circle_at_35%_30%,#ffffff,#F4EEE2_55%,#E2D3B0)] shadow-[0_0_18px_rgba(233,211,160,.45),inset_0_0_6px_rgba(201,163,94,.35)] ${className}`}
+    <span className={`relative inline-flex shrink-0 items-center justify-center ${className}`}
         style={{ width: Math.round(size * 1.1), height: Math.round(size * 1.1) }}>
-        <Logo size={Math.round(size * 0.82)} />
+        <Logo size={size}
+            className="[filter:brightness(1.35)_saturate(1.15)_drop-shadow(0_0_1px_rgba(255,255,255,.7))_drop-shadow(0_0_10px_rgba(150,195,255,.55))]" />
     </span>
 );
 

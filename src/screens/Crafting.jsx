@@ -33,7 +33,7 @@ const Crafting = ({ lang, company }) => {
                 ))}
                 <div className="absolute inset-0 flex items-center justify-center">
                     <motion.div animate={{ scale: [1, 1.06, 1] }} transition={{ duration: 3, repeat: Infinity }}>
-                        <LogoMedallion size={84} className="shadow-[0_0_40px_rgba(201,163,94,.55)]" />
+                        <LogoMedallion size={84} />
                     </motion.div>
                 </div>
             </div>
