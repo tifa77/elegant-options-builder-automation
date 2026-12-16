@@ -55,8 +55,7 @@ export const Monogram = ({ size = 40, className = '' }) => (
     </svg>
 );
 
-// The brand logo. Put the client's logo at public/logo.png; until then the
-// gold EO monogram stands in.
+// The brand logo (public/logo.png). If it fails to load, the gold EO monogram stands in.
 const LOGO_SRC = `${import.meta.env.BASE_URL}logo.png`;
 export const Logo = ({ size = 40, className = '' }) => {
     const [failed, setFailed] = useState(false);
@@ -66,6 +65,14 @@ export const Logo = ({ size = 40, className = '' }) => {
             className={`object-contain ${className}`} style={{ width: size, height: size }} />
     );
 };
+
+// Logo on a pearl medallion, so the navy mark reads on the dark page.
+export const LogoMedallion = ({ size = 40, className = '' }) => (
+    <span className={`relative inline-flex shrink-0 items-center justify-center rounded-full bg-[radial-gradient(circle_at_35%_30%,#ffffff,#F4EEE2_55%,#E2D3B0)] shadow-[0_0_18px_rgba(233,211,160,.45),inset_0_0_6px_rgba(201,163,94,.35)] ${className}`}
+        style={{ width: Math.round(size * 1.1), height: Math.round(size * 1.1) }}>
+        <Logo size={Math.round(size * 0.82)} />
+    </span>
+);
 
 // Logo with a glowing gold ring of light travelling around it.
 export const GlowLogo = ({ size = 40, ring = 1.35, speed = 4, className = '' }) => {
@@ -88,7 +95,7 @@ export const GlowLogo = ({ size = 40, ring = 1.35, speed = 4, className = '' }) 
                     }} />
             ))}
             <span aria-hidden="true" className="absolute inset-0 rounded-full border border-gold-300/25" />
-            <Logo size={size} className="relative drop-shadow-[0_0_14px_rgba(201,163,94,.55)]" />
+            <LogoMedallion size={size} />
         </span>
     );
 };

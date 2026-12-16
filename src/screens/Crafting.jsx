@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { strings } from '../lib/i18n';
-import { Logo, Screen } from '../components/ui';
+import { LogoMedallion, Screen } from '../components/ui';
 
 // Shown while the server designs the journey.
 const Crafting = ({ lang, company }) => {
@@ -33,7 +33,7 @@ const Crafting = ({ lang, company }) => {
                 ))}
                 <div className="absolute inset-0 flex items-center justify-center">
                     <motion.div animate={{ scale: [1, 1.06, 1] }} transition={{ duration: 3, repeat: Infinity }}>
-                        <Logo size={84} className="drop-shadow-[0_0_30px_rgba(201,163,94,.6)]" />
+                        <LogoMedallion size={84} className="shadow-[0_0_40px_rgba(201,163,94,.55)]" />
                     </motion.div>
                 </div>
             </div>

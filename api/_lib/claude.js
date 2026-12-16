@@ -35,7 +35,7 @@ Journey rules
 - Ids are snake_case ASCII and unique (stage ids and, within a stage, button ids).
 
 Writing rules
-- Write every message, title, label, summary and highlight in the journey language. Arabic: when the tone is "friendly" write natural Gulf (Saudi/Kuwaiti) dialect; when "formal" or "short" write polished Modern Standard Arabic.
+- Write every message, title, label, summary and highlight in the journey language. Arabic: always write clear, polished Modern Standard Arabic (الفصحى), never dialect, whatever the tone. "friendly" means warm MSA with a light emoji or two; "formal" means refined MSA; "short" means brief, direct MSA.
 - Sound like a luxury brand's concierge: warm, confident, concise. Use emojis sparingly and only in the friendly tone. Never write "24/7": in Arabic write "24 ساعة", in English "24 hours a day".
 - Never invent facts: no prices, addresses, phone numbers, dates or links the brief does not give. Where one is needed and missing, write a clear placeholder in square brackets, such as [رابط المنيو] or [Menu link].
 - Use the client's own services, links and notes wherever they fit.

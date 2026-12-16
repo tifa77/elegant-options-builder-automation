@@ -61,7 +61,7 @@ export const QUESTIONS = {
         type: 'choice',
         label: { ar: 'بأي نبرة يتكلم البوت؟', en: 'How should the bot sound?' },
         options: [
-            { value: 'friendly', ar: 'ودّية بلهجتنا', en: 'Warm & friendly' },
+            { value: 'friendly', ar: 'ودّية ولطيفة', en: 'Warm & friendly' },
             { value: 'formal', ar: 'رسمية راقية', en: 'Formal & refined' },
             { value: 'short', ar: 'مختصرة ومباشرة', en: 'Short & direct' },
         ],
