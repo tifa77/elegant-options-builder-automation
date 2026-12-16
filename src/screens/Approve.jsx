@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { ArrowRight, Send } from 'lucide-react';
 import { strings } from '../lib/i18n';
 import { Screen, StepHeading, GoldButton, GhostButton, Label } from '../components/ui';
+import { textDir } from '../lib/textDir';
 
 const Approve = ({ lang, state, setContact, onBack, onConfirm }) => {
     const S = strings(lang);
@@ -25,7 +26,7 @@ const Approve = ({ lang, state, setContact, onBack, onConfirm }) => {
             <form onSubmit={submit} className="glass space-y-8 rounded-[1.75rem] p-7 md:p-10">
                 <div>
                     <Label>{S.name}</Label>
-                    <input className="lux-input text-xl" value={c.name} onChange={e => setContact('name', e.target.value)} autoComplete="name" maxLength={80} autoFocus />
+                    <input className="lux-input text-xl" dir={textDir(c.name)} value={c.name} onChange={e => setContact('name', e.target.value)} autoComplete="name" maxLength={80} autoFocus />
                 </div>
                 <div>
                     <Label>{S.phone}</Label>

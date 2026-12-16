@@ -3,6 +3,7 @@ import { ArrowLeft, Check, UtensilsCrossed, Coffee, Stethoscope, Scissors, Shopp
 import { strings } from '../lib/i18n';
 import { NICHES } from '../../shared/niches.js';
 import { Screen, StepHeading, GoldButton, Spotlight, Label } from '../components/ui';
+import { textDir } from '../lib/textDir';
 
 const NICHE_ICONS = { UtensilsCrossed, Coffee, Stethoscope, Scissors, ShoppingBag, Building2, Dumbbell, BedDouble, GraduationCap, Sparkles };
 const PLATFORM_ICONS = { whatsapp: MessageCircle, instagram: Instagram, both: Layers };
@@ -18,6 +19,7 @@ const Identity = ({ lang, state, set, chooseNiche, onNext }) => {
                 <Label>{S.company}</Label>
                 <input
                     className="lux-input font-display text-3xl md:text-4xl"
+                    dir={textDir(state.company)}
                     value={state.company}
                     onChange={e => set({ company: e.target.value })}
                     placeholder={S.companyPh}
@@ -59,6 +61,7 @@ const Identity = ({ lang, state, set, chooseNiche, onNext }) => {
                     <motion.input
                         initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }}
                         className="lux-field mt-4 max-w-xl"
+                        dir={textDir(state.nicheOther)}
                         value={state.nicheOther}
                         onChange={e => set({ nicheOther: e.target.value })}
                         placeholder={S.nicheOtherPh}

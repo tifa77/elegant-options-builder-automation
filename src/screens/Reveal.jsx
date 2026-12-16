@@ -5,6 +5,7 @@ import { strings, num } from '../lib/i18n';
 import Phone from '../components/Phone';
 import Blueprint from '../components/Blueprint';
 import { Screen, GoldButton, GhostButton, Ornament } from '../components/ui';
+import { textDir } from '../lib/textDir';
 
 const Reveal = ({ lang, state, onRefine, onEditStages, onAiEditStage, onRegenerate, onApprove, onBack, busy, error }) => {
     const S = strings(lang);
@@ -73,7 +74,7 @@ const Reveal = ({ lang, state, onRefine, onEditStages, onAiEditStage, onRegenera
                     <form onSubmit={submit} className="glass rounded-[1.75rem] p-6 md:p-7">
                         <label htmlFor="refine" className="mb-3 block text-sm text-ivory/90">{S.refineLabel}</label>
                         <div className="flex flex-col gap-3 sm:flex-row">
-                            <input id="refine" className="lux-field flex-1" value={request} onChange={e => setRequest(e.target.value)}
+                            <input id="refine" dir={textDir(request)} className="lux-field flex-1" value={request} onChange={e => setRequest(e.target.value)}
                                 placeholder={S.refinePh} maxLength={600} disabled={busy} />
                             <GoldButton size="md" type="submit" loading={busy} disabled={!request.trim() || busy} className="shrink-0">
                                 {!busy && <Wand2 size={16} />} {busy ? S.refining : S.refine}

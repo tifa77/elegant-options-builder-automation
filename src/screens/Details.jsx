@@ -4,6 +4,7 @@ import { strings, num } from '../lib/i18n';
 import { GOAL_IDS } from '../../shared/niches.js';
 import { questionsFor } from '../../shared/blueprints.js';
 import { Screen, StepHeading, GoldButton, GhostButton, Label, Ornament } from '../components/ui';
+import { textDir } from '../lib/textDir';
 
 const NOTES_MAX = 2000;
 
@@ -31,7 +32,7 @@ const Details = ({ lang, state, set, setDetail, onBack, onDesign }) => {
                     </div>
                     <p className="mb-5 max-w-2xl text-sm leading-relaxed text-mist md:text-base">{S.describeBody}</p>
                     <textarea
-                        dir="auto"
+                        dir={textDir(state.notes)}
                         className="lux-field min-h-[190px] resize-y text-[15.5px] leading-loose md:text-base"
                         value={state.notes}
                         onChange={e => set({ notes: e.target.value })}
@@ -90,7 +91,7 @@ const Details = ({ lang, state, set, setDetail, onBack, onDesign }) => {
                                 ))}
                             </div>
                         ) : (
-                            <input className="lux-field" dir={q.inputMode === 'url' ? 'ltr' : undefined} inputMode={q.inputMode}
+                            <input className="lux-field" dir={q.inputMode === 'url' ? 'ltr' : textDir(state.details[q.detail])} inputMode={q.inputMode}
                                 value={state.details[q.detail] || ''} onChange={e => setDetail(q.detail, e.target.value)}
                                 placeholder={q.placeholder[lang]} maxLength={300} />
                         )}

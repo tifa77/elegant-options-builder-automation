@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Sparkles, HelpCircle, PenLine, Info, CalendarCheck, BellRing, Headset, Flag, CornerDownLeft, Link2, Pencil, Plus, X, Trash2, Wand2, Check, Loader2 } from 'lucide-react';
 import { strings, num } from '../lib/i18n';
 import { buttonCharLimit, messageCharLimit } from '../../shared/platformLimits.js';
+import { textDir } from '../lib/textDir';
 
 const ICONS = {
     'ترحيب': Sparkles, 'تأهيل': HelpCircle, 'جمع بيانات': PenLine, 'عرض': Info,
@@ -71,7 +72,7 @@ const StageEditor = ({ stage, stages, index, platform, language, focusOption, on
                     </div>
                     <textarea
                         ref={focusOption == null ? focusRef : undefined}
-                        dir="auto"
+                        dir={textDir(message)}
                         className="lux-field min-h-[96px] resize-y text-[15px] leading-relaxed"
                         value={message}
                         maxLength={msgMax}
@@ -87,7 +88,7 @@ const StageEditor = ({ stage, stages, index, platform, language, focusOption, on
                                 <div className="flex items-center gap-2">
                                     <input
                                         ref={focusOption === o.id ? focusRef : undefined}
-                                        dir="auto"
+                                        dir={textDir(o.label)}
                                         className="lux-field min-w-0 flex-1 !rounded-lg !py-2 text-sm"
                                         value={o.label}
                                         maxLength={labelMax}
@@ -150,7 +151,7 @@ const StageEditor = ({ stage, stages, index, platform, language, focusOption, on
                     <form onSubmit={runAi} className="rounded-xl bg-gold-300/[0.04] p-3">
                         <label className="mb-2 flex items-center gap-1.5 text-xs text-gold-100"><Sparkles size={12} /> {E.aiLabel}</label>
                         <div className="flex gap-2">
-                            <input dir="auto" className="lux-field !rounded-lg !py-2 text-sm" value={ask} onChange={e => setAsk(e.target.value)} placeholder={E.aiPh} maxLength={300} disabled={busy} />
+                            <input dir={textDir(ask)} className="lux-field !rounded-lg !py-2 text-sm" value={ask} onChange={e => setAsk(e.target.value)} placeholder={E.aiPh} maxLength={300} disabled={busy} />
                             <button type="submit" disabled={!ask.trim() || busy}
                                 className="btn-gold inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full px-4 text-sm">
                                 {busy ? <Loader2 size={15} className="animate-spin" /> : <Wand2 size={15} />} {E.ai}

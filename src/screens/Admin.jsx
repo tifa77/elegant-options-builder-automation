@@ -8,6 +8,7 @@ import { Screen, GoldButton, GhostButton } from '../components/ui';
 import Blueprint from '../components/Blueprint';
 import ExportPanel from '../components/ExportPanel';
 import PhoneSim from '../components/Phone';
+import { textDir } from '../lib/textDir';
 
 const PW_KEY = 'eo_admin_pw';
 
@@ -67,7 +68,7 @@ const Admin = ({ lang }) => {
                 <div className="flex items-center gap-2">
                     <div className="relative">
                         <Search size={15} className="absolute top-1/2 start-4 -translate-y-1/2 text-smoke" />
-                        <input className="lux-field h-11 w-64 !py-0 ps-10" placeholder={A.search} value={query} onChange={e => setQuery(e.target.value)} />
+                        <input dir={textDir(query)} className="lux-field h-11 w-64 !py-0 ps-10" placeholder={A.search} value={query} onChange={e => setQuery(e.target.value)} />
                     </div>
                     <GhostButton size="md" onClick={() => { sessionStorage.removeItem(PW_KEY); setData(null); setPw(''); }}><LogOut size={15} /> {A.logout}</GhostButton>
                 </div>
