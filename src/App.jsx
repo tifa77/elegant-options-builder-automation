@@ -4,7 +4,7 @@ import { useStudio, briefOf } from './lib/useStudio';
 import { strings, num } from './lib/i18n';
 import { generateJourney, refineJourney, saveJourney } from './lib/api';
 import { sanitizeStages } from '../shared/journey.js';
-import { Atmosphere, Monogram } from './components/ui';
+import { Atmosphere, GlowLogo, LoadingOverlay } from './components/ui';
 import Intro from './screens/Intro';
 import Identity from './screens/Identity';
 import Details from './screens/Details';
@@ -19,7 +19,19 @@ const STEP_OF = { identity: 1, details: 2, crafting: 3, reveal: 3, approve: 4 };
 const isAdminRoute = () => window.location.pathname.replace(/\/+$/, '').endsWith('/admin') || window.location.hash === '#admin';
 
 const App = () => {
-  const { state, set, go, setDetail, setContact, chooseNiche, reset } = useStudio();
+  const { state, set, go: goNow, setDetail, setContact, chooseNiche, reset: resetNow } = useStudio();
+  const [loading, setLoading] = useState(false);
+  // Page changes pass through a short loading moment with the turning logo.
+  // The design screen has its own animation, so it goes straight there.
+  const go = (screen) => {
+    if (screen === 'crafting' || screen === state.screen) return goNow(screen);
+    setLoading(true);
+    setTimeout(() => { goNow(screen); setTimeout(() => setLoading(false), 250); }, 900);
+  };
+  const reset = () => {
+    setLoading(true);
+    setTimeout(() => { resetNow(); setTimeout(() => setLoading(false), 250); }, 900);
+  };
   const lang = state.language;
   const S = strings(lang);
   const [busy, setBusy] = useState(false);
@@ -118,12 +130,13 @@ const App = () => {
   return (
     <div className="relative flex min-h-[100dvh] flex-col">
       <Atmosphere />
+      <LoadingOverlay show={loading} />
 
       <header className="sticky top-0 z-50">
         <div className="absolute inset-0 bg-obsidian/55 backdrop-blur-xl [mask-image:linear-gradient(180deg,#000_70%,transparent)]" />
         <div className="relative mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-4 md:px-8">
           <button onClick={() => !admin && go('intro')} className="flex items-center gap-3 text-start">
-            <Monogram size={38} />
+            <GlowLogo size={34} />
             <span className="hidden sm:block">
               <span className="block font-serif text-lg italic leading-none text-gold-100">{S.brand}</span>
               <span className="mt-1 block text-[11px] text-smoke">{S.brandSub}</span>

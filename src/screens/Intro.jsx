@@ -1,7 +1,7 @@
 import { motion } from 'framer-motion';
 import { ArrowLeft } from 'lucide-react';
 import { strings } from '../lib/i18n';
-import { Monogram, GoldButton, GhostButton, Screen } from '../components/ui';
+import { GlowLogo, GoldButton, GhostButton, Screen } from '../components/ui';
 
 const Intro = ({ lang, hasDraft, onStart, onResume, onNew }) => {
     const S = strings(lang);
@@ -26,7 +26,7 @@ const Intro = ({ lang, hasDraft, onStart, onResume, onNew }) => {
                     <circle cx="100" cy="100" r="96" fill="none" stroke="rgba(233,211,160,.25)" strokeWidth=".5" strokeDasharray="60 40 4 40" />
                 </svg>
                 <div className="absolute inset-10 rounded-full bg-[radial-gradient(circle,rgba(201,163,94,.28),transparent_70%)] blur-xl" />
-                <Monogram size={92} className="relative drop-shadow-[0_0_30px_rgba(201,163,94,.45)]" />
+                <GlowLogo size={92} ring={1.3} speed={5} className="relative" />
             </motion.div>
 
             <motion.p {...up(0.15)} className="eyebrow mb-6">{S.introEyebrow}</motion.p>

@@ -1,5 +1,5 @@
-import { useRef } from 'react';
-import { motion } from 'framer-motion';
+import { useRef, useState } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 import { Loader2 } from 'lucide-react';
 
 // Fixed atmosphere behind every screen: drifting light, a fine grid, rising
@@ -53,6 +53,69 @@ export const Monogram = ({ size = 40, className = '' }) => (
         <circle cx="32" cy="32" r="25.5" fill="none" stroke="url(#eo-g)" strokeWidth="1.4" />
         <text x="32" y="39.5" textAnchor="middle" fontFamily="'Cormorant Garamond', Georgia, serif" fontStyle="italic" fontWeight="600" fontSize="21" fill="url(#eo-g)">EO</text>
     </svg>
+);
+
+// The brand logo. Put the client's logo at public/logo.png; until then the
+// gold EO monogram stands in.
+const LOGO_SRC = `${import.meta.env.BASE_URL}logo.png`;
+export const Logo = ({ size = 40, className = '' }) => {
+    const [failed, setFailed] = useState(false);
+    if (failed) return <Monogram size={size} className={className} />;
+    return (
+        <img src={LOGO_SRC} alt="Elegant Options" width={size} height={size} onError={() => setFailed(true)}
+            className={`object-contain ${className}`} style={{ width: size, height: size }} />
+    );
+};
+
+// Logo with a glowing gold ring of light travelling around it.
+export const GlowLogo = ({ size = 40, ring = 1.35, speed = 4, className = '' }) => {
+    const box = Math.round(size * ring);
+    const stroke = Math.max(2, size / 22);
+    const ringMask = `radial-gradient(farthest-side, transparent calc(100% - ${stroke}px), #000 calc(100% - ${stroke}px))`;
+    return (
+        <span className={`relative inline-flex shrink-0 items-center justify-center ${className}`} style={{ width: box, height: box }}>
+            {/* soft breathing halo */}
+            <span className="absolute inset-0 animate-pulse rounded-full bg-[radial-gradient(circle,rgba(233,211,160,.35),transparent_68%)] blur-md" aria-hidden="true" />
+            {/* light running around the ring, with a blurred bloom under it */}
+            {[true, false].map(bloom => (
+                <span key={String(bloom)} aria-hidden="true" className="absolute inset-0 rounded-full"
+                    style={{
+                        background: 'conic-gradient(from 0deg, transparent 0deg, rgba(243,231,198,0) 170deg, #C9A35E 260deg, #F3E7C6 320deg, #fff 350deg, transparent 360deg)',
+                        WebkitMask: ringMask, mask: ringMask,
+                        animation: `spinSlow ${speed}s linear infinite`,
+                        filter: bloom ? 'blur(6px) brightness(1.4)' : 'drop-shadow(0 0 4px rgba(243,231,198,.9))',
+                        opacity: bloom ? 0.9 : 1,
+                    }} />
+            ))}
+            <span aria-hidden="true" className="absolute inset-0 rounded-full border border-gold-300/25" />
+            <Logo size={size} className="relative drop-shadow-[0_0_14px_rgba(201,163,94,.55)]" />
+        </span>
+    );
+};
+
+// Full-screen pause between pages: the logo turns inside its light ring.
+export const LoadingOverlay = ({ show }) => (
+    <AnimatePresence>
+        {show && (
+            <motion.div
+                key="loading"
+                initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+                transition={{ duration: 0.35 }}
+                className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-obsidian/85 backdrop-blur-xl"
+                role="status" aria-live="polite"
+            >
+                <motion.div animate={{ rotate: 360 }} transition={{ duration: 2.4, repeat: Infinity, ease: 'linear' }}>
+                    <GlowLogo size={78} ring={1.5} speed={1.4} />
+                </motion.div>
+                <p dir="ltr" className="mt-8 flex items-baseline gap-1 font-serif text-lg italic tracking-[0.4em] text-gold-100">
+                    LOADING
+                    {[0, 1, 2].map(i => (
+                        <motion.span key={i} animate={{ opacity: [0.2, 1, 0.2] }} transition={{ duration: 1.2, repeat: Infinity, delay: i * 0.2 }}>.</motion.span>
+                    ))}
+                </p>
+            </motion.div>
+        )}
+    </AnimatePresence>
 );
 
 // Ornamental divider: line, diamond, line.

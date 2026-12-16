@@ -11,7 +11,7 @@ const arCount = (n, one, two, few, many) => {
 const STRINGS = {
     ar: {
         brand: 'Elegant Options',
-        brandSub: 'استوديو الأتمتة الفاخرة',
+        brandSub: 'استوديو الأتمتة',
         langSwitch: 'EN',
         stepOf: (a, b) => `${a} من ${b}`,
         steps: ['الهوية', 'التفاصيل', 'التصميم', 'الاعتماد'],
@@ -158,7 +158,7 @@ const STRINGS = {
     },
     en: {
         brand: 'Elegant Options',
-        brandSub: 'Luxury automation studio',
+        brandSub: 'Automation studio',
         langSwitch: 'عربي',
         stepOf: (a, b) => `${a} of ${b}`,
         steps: ['Identity', 'Details', 'Design', 'Approve'],
