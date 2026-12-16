@@ -35,7 +35,7 @@ const STRINGS = {
         platforms: { whatsapp: 'واتساب', instagram: 'إنستقرام', both: 'الاثنين' },
 
         qTitle: 'لمسات تخصّك',
-        qBody: 'اختر ما يهمك، والباقي علينا.',
+        qBody: 'حدّد أولوياتك، ونتكفّل نحن بالتفاصيل.',
         goalsLabel: 'ماذا تريد من المساعد؟',
         goals: {
             appointments: 'استقبال الحجوزات',
