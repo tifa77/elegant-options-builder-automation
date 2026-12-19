@@ -3,8 +3,8 @@
 // goals, details and reply tone. Every message exists in Arabic and English;
 // the bot speaks the interface language that was active when it was built.
 
-import { getNiche } from '../data/niches';
-import { LIMITS } from './platformLimits';
+import { getNiche } from './niches.js';
+import { LIMITS } from './platformLimits.js';
 
 export const DEFAULT_DETAILS = {
     tone: 'friendly',            // formal | friendly | short
@@ -63,9 +63,9 @@ export const generateFlow = ({ project, language }) => {
     const friendly = d.tone === 'friendly';
     const short = d.tone === 'short';
     const emo = (s) => (friendly ? s : '');
-    // Arabic register: the friendly tone speaks Gulf dialect, formal and
-    // short use Modern Standard Arabic.
-    const A = (msa, gulf) => (friendly ? gulf : msa);
+    // Arabic register: always Modern Standard Arabic (the second, dialect
+    // variant is kept only for reference).
+    const A = (msa) => msa;
     const more = (s) => (short ? '' : s);
     const platform = project.platform || 'whatsapp';
     const usesWhatsApp = platform === 'whatsapp' || platform === 'both';
@@ -88,7 +88,7 @@ export const generateFlow = ({ project, language }) => {
     // ---- Welcome -------------------------------------------------------
     const greeting = {
         formal: L(`أهلاً وسهلاً بكم في ${name}.`, `Welcome to ${name}.`),
-        friendly: L(`هلا والله 👋 حياك في ${name}!`, `Hey there 👋 welcome to ${name}!`),
+        friendly: L(`أهلاً وسهلاً 👋 يسعدنا تواصلك مع ${name}!`, `Hey there 👋 welcome to ${name}!`),
         short: L(`أهلاً بك في ${name}.`, `Hi, this is ${name}.`),
     }[d.tone] || '';
     const menuLabels = {
