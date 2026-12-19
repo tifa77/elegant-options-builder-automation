@@ -3,6 +3,9 @@ import { ArrowRight, Send } from 'lucide-react';
 import { strings } from '../lib/i18n';
 import { Screen, StepHeading, GoldButton, GhostButton, Label } from '../components/ui';
 import { textDir } from '../lib/textDir';
+import { teamWhatsappLink } from '../lib/teamLink';
+
+const PREVIEW = import.meta.env.VITE_PREVIEW === '1';
 
 const Approve = ({ lang, state, setContact, onBack, onConfirm }) => {
     const S = strings(lang);
@@ -22,6 +25,16 @@ const Approve = ({ lang, state, setContact, onBack, onConfirm }) => {
         try { await onConfirm(); } catch { setError(S.saveFailed); setBusy(false); }
     };
 
+    // Preview has no server: the details reach the team only through WhatsApp,
+    // so the confirm button opens WhatsApp with everything filled in.
+    const waLink = teamWhatsappLink(state);
+    const confirmByWhatsapp = (e) => {
+        if (!ready) { e.preventDefault(); return; }
+        if (!/^\s*(\+|00)/.test(c.phone)) { e.preventDefault(); setError(S.phoneNeedsCode); return; }
+        setError('');
+        onConfirm().catch(() => {});
+    };
+
     return (
         <Screen className="mx-auto max-w-2xl">
             <StepHeading index={4} total={4} eyebrow={S.steps[3]} title={S.approveTitle} body={S.approveBody} lang={lang} />
@@ -33,16 +46,20 @@ const Approve = ({ lang, state, setContact, onBack, onConfirm }) => {
                 <div>
                     <Label>{S.phone}</Label>
                     <input className="lux-input text-xl" dir="ltr" inputMode="tel" value={c.phone} onChange={e => setContact('phone', e.target.value)} autoComplete="tel" placeholder="+966 5x xxx xxxx" maxLength={30} />
-                    <p className="mt-2 text-xs text-smoke">{S.phoneHint}</p>
+                    {!PREVIEW && <p className="mt-2 text-xs text-smoke">{S.phoneHint}</p>}
                 </div>
                 <div>
                     <Label optional optionalText={S.optional}>{S.email}</Label>
                     <input className="lux-input text-xl" dir="ltr" type="email" value={c.email} onChange={e => setContact('email', e.target.value)} autoComplete="email" maxLength={120} />
                 </div>
+                {PREVIEW && <p className="rounded-xl border border-gold-300/30 bg-gold-300/[0.06] px-4 py-3 text-sm leading-relaxed text-gold-100">{S.pressSendNote}</p>}
                 {error && <p className="text-sm text-[#e8a598]">{error}</p>}
                 <div className="flex items-center justify-between gap-3 pt-2">
                     <GhostButton type="button" onClick={onBack} disabled={busy}><ArrowRight size={17} className="ltr:rotate-180" /> {S.back}</GhostButton>
-                    <GoldButton type="submit" loading={busy} disabled={!ready || busy}>{!busy && <Send size={17} className="rtl-flip" />} {busy ? S.saving : S.confirm}</GoldButton>
+                    {PREVIEW
+                        ? <GoldButton href={waLink} target="_blank" rel="noopener noreferrer" onClick={confirmByWhatsapp}
+                            aria-disabled={!ready} className={!ready ? 'pointer-events-none opacity-50' : ''}><Send size={17} className="rtl-flip" /> {S.confirmWhatsapp}</GoldButton>
+                        : <GoldButton type="submit" loading={busy} disabled={!ready || busy}>{!busy && <Send size={17} className="rtl-flip" />} {busy ? S.saving : S.confirm}</GoldButton>}
                 </div>
             </form>
         </Screen>

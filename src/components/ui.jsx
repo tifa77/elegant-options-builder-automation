@@ -151,24 +151,30 @@ export const Spotlight = ({ as: Tag = 'div', className = '', children, ...rest }
     );
 };
 
-export const GoldButton = ({ children, loading, className = '', size = 'lg', ...rest }) => (
-    <button
+export const GoldButton = ({ children, loading, className = '', size = 'lg', ...rest }) => {
+    const Tag = rest.href ? 'a' : 'button';
+    return (
+    <Tag
         className={`btn-gold inline-flex items-center justify-center gap-2.5 rounded-full font-medium ${size === 'lg' ? 'h-14 px-9 text-[15px]' : 'h-11 px-6 text-sm'} ${className}`}
         {...rest}
     >
         {loading && <Loader2 size={18} className="animate-spin" />}
         {children}
-    </button>
-);
+    </Tag>
+    );
+};
 
-export const GhostButton = ({ children, className = '', size = 'lg', ...rest }) => (
-    <button
+export const GhostButton = ({ children, className = '', size = 'lg', ...rest }) => {
+    const Tag = rest.href ? 'a' : 'button';
+    return (
+    <Tag
         className={`btn-ghost inline-flex items-center justify-center gap-2 rounded-full ${size === 'lg' ? 'h-14 px-7 text-[15px]' : 'h-10 px-4 text-sm'} ${className}`}
         {...rest}
     >
         {children}
-    </button>
-);
+    </Tag>
+    );
+};
 
 // Shared entrance for every screen.
 export const Screen = ({ children, className = '' }) => (

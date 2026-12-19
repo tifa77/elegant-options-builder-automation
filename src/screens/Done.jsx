@@ -4,7 +4,7 @@ import { strings } from '../lib/i18n';
 import ExportPanel from '../components/ExportPanel';
 import { Screen, GoldButton, GhostButton, Ornament } from '../components/ui';
 
-const TEAM = (import.meta.env.VITE_TEAM_WHATSAPP || '96566305551').replace(/\D/g, '');
+import { teamWhatsappLink } from '../lib/teamLink';
 
 const Done = ({ lang, state, onNew }) => {
     const S = strings(lang);
@@ -12,9 +12,9 @@ const Done = ({ lang, state, onNew }) => {
     const ref = slug ? `EO-${slug.split('-').pop().toUpperCase()}` : '';
     const record = { ...state, slug };
     const sent = state.saved?.whatsapp?.client;
-    const waNote = { sent: S.waSent, failed: S.waFailed, invalid: S.waFailed, preview: S.waPreview }[sent];
+    const waNote = { sent: S.waSent, failed: S.waFailed, invalid: S.waFailed, preview: S.notSentYet }[sent];
     const resultUrl = slug ? (import.meta.env.VITE_PREVIEW === '1' ? `#j=${slug}` : `${import.meta.env.BASE_URL}j/${slug}`) : '';
-    const wa = `https://wa.me/${TEAM}?text=${encodeURIComponent(S.teamMessage(state.company, ref))}`;
+    const wa = teamWhatsappLink(state, ref);
 
     return (
         <Screen className="mx-auto max-w-3xl text-center">
@@ -33,7 +33,7 @@ const Done = ({ lang, state, onNew }) => {
             </div>
 
             <h1 className={`gold-text font-display text-5xl md:text-6xl ${lang === 'en' ? 'font-serif font-medium' : ''}`}>{S.doneTitle}</h1>
-            <p className="mx-auto mt-5 max-w-xl text-lg leading-loose text-mist">{S.doneBody(state.company)}</p>
+            <p className="mx-auto mt-5 max-w-xl text-lg leading-loose text-mist">{sent === 'preview' ? S.doneBodyWhatsapp(state.company) : S.doneBody(state.company)}</p>
             {ref && (
                 <p className="mt-5 text-sm text-smoke">
                     {S.reference}: <span dir="ltr" className="font-serif text-base tracking-[0.2em] text-gold-200">{ref}</span>
@@ -41,14 +41,14 @@ const Done = ({ lang, state, onNew }) => {
             )}
 
             {waNote && (
-                <p className={`mx-auto mt-6 flex max-w-xl items-center justify-center gap-2 text-sm ${sent === 'sent' ? 'text-gold-100' : 'text-mist'}`}>
+                <p className={`mx-auto mt-6 flex max-w-xl items-center justify-center gap-2 text-sm ${sent === 'preview' ? 'rounded-xl border border-gold-300/30 bg-gold-300/[0.06] px-4 py-3 text-start leading-relaxed text-gold-100' : sent === 'sent' ? 'text-gold-100' : 'text-mist'}`}>
                     <MessageCircle size={16} className="shrink-0 text-gold-300" /> {waNote}
                 </p>
             )}
 
             <div className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
-                <GoldButton onClick={() => window.open(wa, '_blank', 'noopener')}><MessageCircle size={18} /> {S.notifyTeam}</GoldButton>
-                {resultUrl && <GhostButton onClick={() => window.open(resultUrl, '_blank', 'noopener')}><ExternalLink size={17} /> {S.viewResult}</GhostButton>}
+                <GoldButton href={wa} target="_blank" rel="noopener noreferrer"><MessageCircle size={18} /> {S.notifyTeam}</GoldButton>
+                {resultUrl && <GhostButton href={resultUrl} target="_blank" rel="noopener noreferrer"><ExternalLink size={17} /> {S.viewResult}</GhostButton>}
                 <GhostButton onClick={onNew}><Plus size={17} /> {S.newDesign}</GhostButton>
             </div>
 

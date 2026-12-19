@@ -89,12 +89,15 @@ const STRINGS = {
 
         doneTitle: 'تم الاعتماد',
         doneBody: (c) => `حفظنا رحلة ${c}، وسيتواصل معك فريقنا قريباً لبدء البناء.`,
+        doneBodyWhatsapp: (c) => `اعتمدت تصميم ${c}. بعد إرسال رسالة واتساب لفريقنا سنتواصل معك لبدء البناء.`,
         reference: 'رقم المرجع',
         notifyTeam: 'أرسل للفريق على واتساب',
+        confirmWhatsapp: 'اعتماد وإرسال عبر واتساب',
+        pressSendNote: 'سيُفتح واتساب برسالة جاهزة فيها بياناتك وتفاصيل التصميم. اضغط «إرسال» داخل واتساب حتى تصل إلى فريقنا.',
+        notSentYet: 'إن لم تضغط «إرسال» في واتساب بعد، فلم تصلنا بياناتك. اضغط الزر أدناه وأرسل الرسالة.',
         viewResult: 'صفحة النتيجة',
         waSent: 'أرسلنا النتيجة إلى واتساب على رقمك.',
         waFailed: 'تعذّر إرسال النتيجة إلى واتساب، وسيتواصل معك فريقنا مباشرة.',
-        waPreview: 'في النسخة الفعلية تصل النتيجة تلقائياً إلى واتساب على رقم العميل.',
         shared: {
             eyebrow: 'تصميم معتمد',
             notFound: 'لم نجد هذا التصميم',
@@ -247,12 +250,15 @@ const STRINGS = {
 
         doneTitle: 'Approved',
         doneBody: (c) => `We saved the ${c} journey. Our team will contact you shortly to start building.`,
+        doneBodyWhatsapp: (c) => `You approved the ${c} design. Once your WhatsApp message reaches our team, we will contact you to start building.`,
         reference: 'Reference',
         notifyTeam: 'Message the team on WhatsApp',
+        confirmWhatsapp: 'Approve & send on WhatsApp',
+        pressSendNote: 'WhatsApp opens with a ready message holding your details and the design. Press Send in WhatsApp so it reaches our team.',
+        notSentYet: 'If you have not pressed Send in WhatsApp yet, your details have not reached us. Use the button below and send the message.',
         viewResult: 'Result page',
         waSent: 'We sent the result to your WhatsApp.',
         waFailed: 'We could not send the result to WhatsApp; our team will contact you directly.',
-        waPreview: 'In the live version the result is sent automatically to the client’s WhatsApp.',
         shared: {
             eyebrow: 'Approved design',
             notFound: 'Design not found',
