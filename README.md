@@ -14,7 +14,10 @@ Clients need no Claude account: the Claude API key lives only on the server.
   - `POST /api/generate` designs or refines a journey with Claude
     (`claude-opus-5-5` by default). Without `ANTHROPIC_API_KEY`, or if Claude
     fails, it falls back to the fixed template generator.
-  - `/api/journeys` saves approved journeys and lists them for the team.
+  - `/api/journeys` saves approved journeys and lists them for the team. On
+    the first approval it sends the result on WhatsApp to the client's number
+    (with a link to the result page `/j/<slug>`) and a copy to the team
+    (`api/_lib/whatsapp.js`).
 - `shared/blueprints.js` fixed template per business type: the questions the
   client sees and the stages Claude must include. Edit this file to change what
   every restaurant / clinic / salon journey contains.
@@ -32,7 +35,13 @@ Clients need no Claude account: the Claude API key lives only on the server.
 3. Storage > add **Upstash for Redis** to the project. It sets
    `KV_REST_API_URL` and `KV_REST_API_TOKEN`; without it saved journeys are
    lost when the server sleeps.
-4. Redeploy and send clients the site link.
+4. WhatsApp result messages (optional): in Meta Business Manager create a
+   WhatsApp Cloud API app, a permanent System User token and two message
+   templates (client and team, bodies described in `.env.example`). Set
+   `WHATSAPP_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_TEAM_NUMBER`,
+   `WHATSAPP_TEMPLATE_CLIENT`, `WHATSAPP_TEMPLATE_TEAM`. Without templates only
+   people who messaged the number in the last 24 hours receive the text.
+5. Redeploy and send clients the site link.
 
 ## Local development
 

@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { Check, MessageCircle, Plus } from 'lucide-react';
+import { Check, ExternalLink, MessageCircle, Plus } from 'lucide-react';
 import { strings } from '../lib/i18n';
 import ExportPanel from '../components/ExportPanel';
 import { Screen, GoldButton, GhostButton, Ornament } from '../components/ui';
@@ -11,6 +11,9 @@ const Done = ({ lang, state, onNew }) => {
     const slug = state.saved?.slug || '';
     const ref = slug ? `EO-${slug.split('-').pop().toUpperCase()}` : '';
     const record = { ...state, slug };
+    const sent = state.saved?.whatsapp?.client;
+    const waNote = { sent: S.waSent, failed: S.waFailed, invalid: S.waFailed, preview: S.waPreview }[sent];
+    const resultUrl = slug ? (import.meta.env.VITE_PREVIEW === '1' ? `#j=${slug}` : `${import.meta.env.BASE_URL}j/${slug}`) : '';
     const wa = `https://wa.me/${TEAM}?text=${encodeURIComponent(S.teamMessage(state.company, ref))}`;
 
     return (
@@ -37,8 +40,15 @@ const Done = ({ lang, state, onNew }) => {
                 </p>
             )}
 
+            {waNote && (
+                <p className={`mx-auto mt-6 flex max-w-xl items-center justify-center gap-2 text-sm ${sent === 'sent' ? 'text-gold-100' : 'text-mist'}`}>
+                    <MessageCircle size={16} className="shrink-0 text-gold-300" /> {waNote}
+                </p>
+            )}
+
             <div className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
                 <GoldButton onClick={() => window.open(wa, '_blank', 'noopener')}><MessageCircle size={18} /> {S.notifyTeam}</GoldButton>
+                {resultUrl && <GhostButton onClick={() => window.open(resultUrl, '_blank', 'noopener')}><ExternalLink size={17} /> {S.viewResult}</GhostButton>}
                 <GhostButton onClick={onNew}><Plus size={17} /> {S.newDesign}</GhostButton>
             </div>
 

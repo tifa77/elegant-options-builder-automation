@@ -78,6 +78,8 @@ const STRINGS = {
 
         approveTitle: 'لمسة أخيرة',
         approveBody: 'نحتاج اسمك ورقمك لنتواصل معك ونبدأ البناء.',
+        phoneHint: 'ستصلك نتيجة التصميم على واتساب هذا الرقم. اكتبه مع رمز الدولة.',
+        phoneNeedsCode: 'يرجى كتابة الرقم مع رمز الدولة، مثل ‎+966 أو ‎+965.',
         name: 'الاسم',
         phone: 'رقم الجوال',
         email: 'البريد الإلكتروني',
@@ -89,6 +91,15 @@ const STRINGS = {
         doneBody: (c) => `حفظنا رحلة ${c}، وسيتواصل معك فريقنا قريباً لبدء البناء.`,
         reference: 'رقم المرجع',
         notifyTeam: 'أرسل للفريق على واتساب',
+        viewResult: 'صفحة النتيجة',
+        waSent: 'أرسلنا النتيجة إلى واتساب على رقمك.',
+        waFailed: 'تعذّر إرسال النتيجة إلى واتساب، وسيتواصل معك فريقنا مباشرة.',
+        waPreview: 'في النسخة الفعلية تصل النتيجة تلقائياً إلى واتساب على رقم العميل.',
+        shared: {
+            eyebrow: 'تصميم معتمد',
+            notFound: 'لم نجد هذا التصميم',
+            notFoundBody: 'تأكد من الرابط، أو تواصل مع فريق Elegant Options.',
+        },
         exportsTitle: 'ملفات التصميم',
         exportsBody: 'جاهزة لفريق التطوير.',
         exports: {
@@ -225,6 +236,8 @@ const STRINGS = {
 
         approveTitle: 'A final touch',
         approveBody: 'Your name and number so we can start building.',
+        phoneHint: 'Your design result is sent to this number on WhatsApp. Include the country code.',
+        phoneNeedsCode: 'Please include the country code, e.g. +966 or +965.',
         name: 'Name',
         phone: 'Phone',
         email: 'Email',
@@ -236,6 +249,15 @@ const STRINGS = {
         doneBody: (c) => `We saved the ${c} journey. Our team will contact you shortly to start building.`,
         reference: 'Reference',
         notifyTeam: 'Message the team on WhatsApp',
+        viewResult: 'Result page',
+        waSent: 'We sent the result to your WhatsApp.',
+        waFailed: 'We could not send the result to WhatsApp; our team will contact you directly.',
+        waPreview: 'In the live version the result is sent automatically to the client’s WhatsApp.',
+        shared: {
+            eyebrow: 'Approved design',
+            notFound: 'Design not found',
+            notFoundBody: 'Check the link, or contact the Elegant Options team.',
+        },
         exportsTitle: 'Design files',
         exportsBody: 'Ready for the build team.',
         exports: {

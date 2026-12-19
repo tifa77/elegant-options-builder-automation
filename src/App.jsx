@@ -13,9 +13,15 @@ import Reveal from './screens/Reveal';
 import Approve from './screens/Approve';
 import Done from './screens/Done';
 import Admin from './screens/Admin';
+import Shared from './screens/Shared';
 
 // Progress bar position of each screen (intro and done have none).
 const STEP_OF = { identity: 1, details: 2, crafting: 3, reveal: 3, approve: 4 };
+// Shared result page: /j/<slug> (or #j=<slug> where only the hash survives).
+const sharedSlug = () => {
+  const m = window.location.pathname.match(/\/j\/([^/?#]+)/) || window.location.hash.match(/^#j=([^&]+)/);
+  return m ? decodeURIComponent(m[1]) : '';
+};
 const isAdminRoute = () => window.location.pathname.replace(/\/+$/, '').endsWith('/admin') || window.location.hash === '#admin';
 
 const App = () => {
@@ -37,6 +43,7 @@ const App = () => {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [admin] = useState(isAdminRoute);
+  const [shared] = useState(sharedSlug);
 
   useEffect(() => {
     document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
@@ -89,7 +96,7 @@ const App = () => {
 
   const confirm = async () => {
     const saved = await saveJourney({ ...briefOf(state), contact: state.contact, journey: state.journey }, state.saved);
-    set({ saved: { slug: saved.slug, editKey: saved.editKey }, screen: 'done' });
+    set({ saved: { slug: saved.slug, editKey: saved.editKey, whatsapp: saved.whatsapp || state.saved?.whatsapp || null }, screen: 'done' });
   };
 
   const step = STEP_OF[state.screen];
@@ -135,7 +142,7 @@ const App = () => {
       <header className="sticky top-0 z-50">
         <div className="absolute inset-0 bg-obsidian/55 backdrop-blur-xl [mask-image:linear-gradient(180deg,#000_70%,transparent)]" />
         <div className="relative mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-4 md:px-8">
-          <button onClick={() => !admin && go('intro')} className="flex items-center gap-3 text-start">
+          <button onClick={() => { if (shared) window.location.href = import.meta.env.BASE_URL; else if (!admin) go('intro'); }} className="flex items-center gap-3 text-start">
             <GlowLogo size={34} />
             <span className="hidden sm:block">
               <span className="block font-serif text-lg italic leading-none text-gold-100">{S.brand}</span>
@@ -143,7 +150,7 @@ const App = () => {
             </span>
           </button>
 
-          {!admin && step && (
+          {!admin && !shared && step && (
             <nav aria-label="progress" className="flex items-center gap-2 md:gap-3">
               {S.steps.map((label, i) => {
                 const n = i + 1;
@@ -172,7 +179,7 @@ const App = () => {
       </header>
 
       <main className="relative mx-auto w-full max-w-6xl flex-1 px-5 pb-24 pt-8 md:px-8 md:pt-14">
-        {admin ? <Admin lang={lang} /> : <AnimatePresence mode="wait">{screen()}</AnimatePresence>}
+        {shared ? <Shared slug={shared} lang={lang} /> : admin ? <Admin lang={lang} /> : <AnimatePresence mode="wait">{screen()}</AnimatePresence>}
       </main>
 
       <footer className="relative pb-8 text-center text-[11px] text-smoke">

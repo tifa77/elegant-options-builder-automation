@@ -15,6 +15,8 @@ const Approve = ({ lang, state, setContact, onBack, onConfirm }) => {
     const submit = async (e) => {
         e.preventDefault();
         if (!ready || busy) return;
+        // The result is sent to this number on WhatsApp, so it needs the country code.
+        if (!/^\s*(\+|00)/.test(c.phone)) { setError(S.phoneNeedsCode); return; }
         setBusy(true);
         setError('');
         try { await onConfirm(); } catch { setError(S.saveFailed); setBusy(false); }
@@ -31,6 +33,7 @@ const Approve = ({ lang, state, setContact, onBack, onConfirm }) => {
                 <div>
                     <Label>{S.phone}</Label>
                     <input className="lux-input text-xl" dir="ltr" inputMode="tel" value={c.phone} onChange={e => setContact('phone', e.target.value)} autoComplete="tel" placeholder="+966 5x xxx xxxx" maxLength={30} />
+                    <p className="mt-2 text-xs text-smoke">{S.phoneHint}</p>
                 </div>
                 <div>
                     <Label optional optionalText={S.optional}>{S.email}</Label>

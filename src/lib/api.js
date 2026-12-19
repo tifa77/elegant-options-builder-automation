@@ -35,8 +35,21 @@ export const refineJourney = (brief, current, request) => (PREVIEW
     ? Promise.reject(Object.assign(new Error('preview'), { status: 503 }))
     : post('/api/generate', { brief, current, request }));
 export const saveJourney = (record, saved) => (PREVIEW
-    ? Promise.resolve({ slug: `preview-${Math.random().toString(36).slice(2, 6)}`, editKey: '' })
+    ? Promise.resolve({ slug: `preview-${Math.random().toString(36).slice(2, 6)}`, editKey: '', whatsapp: { client: 'preview' } })
     : post('/api/journeys', { record, slug: saved?.slug, editKey: saved?.editKey }));
+
+// One approved journey for the shared result page. The preview build has no
+// server, so it shows the design kept in this browser.
+export const fetchJourney = async (slug) => {
+    if (PREVIEW) {
+        const st = JSON.parse(localStorage.getItem('eo_studio_v1') || 'null');
+        if (!st?.journey) throw new Error('not_found');
+        return { slug, company: st.company, platform: st.platform, language: st.language, journey: st.journey };
+    }
+    const r = await fetch(`/api/journeys?slug=${encodeURIComponent(slug)}`);
+    if (!r.ok) throw Object.assign(new Error(`HTTP ${r.status}`), { status: r.status });
+    return r.json();
+};
 
 export const adminList = async (password) => {
     const r = await fetch('/api/journeys', { headers: { 'x-admin-key': password } });

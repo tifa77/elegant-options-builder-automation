@@ -1,5 +1,6 @@
 // /api/journeys
-//   POST            save an approved journey  { record, slug?, editKey? } -> { slug, editKey }
+//   POST            save an approved journey  { record, slug?, editKey? } -> { slug, editKey, whatsapp }
+//                   A new journey is also sent over WhatsApp to the client and the team.
 //   GET ?slug=x     one journey (contact details only for the admin)
 //   GET             all journeys, newest first (admin only: header x-admin-key)
 
@@ -7,10 +8,20 @@ import { randomBytes } from 'node:crypto';
 import { send, readBody, isAdmin, cleanText, sameSecret, clientIp } from './_lib/http.js';
 import { saveJourney, getJourney, listJourneys, persistent, hit } from './_lib/store.js';
 import { sanitizeStages, slugify } from '../shared/journey.js';
+import { sendResult } from './_lib/whatsapp.js';
 
 const publicView = (r) => {
     const { editKey: _k, contact: _c, ...rest } = r;
     return rest;
+};
+
+// Public address of the site, for the link in the WhatsApp message.
+const siteUrl = (req) => {
+    const fixed = (process.env.PUBLIC_SITE_URL || '').trim().replace(/\/+$/, '');
+    if (fixed) return fixed;
+    const host = String(req.headers['x-forwarded-host'] || req.headers.host || '').split(',')[0].trim();
+    const proto = String(req.headers['x-forwarded-proto'] || 'https').split(',')[0].trim();
+    return `${proto}://${host}`;
 };
 
 export default async function handler(req, res) {
@@ -81,5 +92,11 @@ export default async function handler(req, res) {
     if (record.journey.stages.length < 1) return send(res, 400, { error: 'journey is empty' });
 
     await saveJourney(record);
-    return send(res, 200, { slug: record.slug, editKey: record.editKey, persistent });
+
+    // Only the first approval messages the client; later edits stay quiet.
+    let whatsapp = { client: 'off', team: 'off' };
+    if (!existing) {
+        try { whatsapp = await sendResult(record, `${siteUrl(req)}/j/${record.slug}`); } catch (e) { console.error('WhatsApp send failed', e); }
+    }
+    return send(res, 200, { slug: record.slug, editKey: record.editKey, persistent, whatsapp });
 }
