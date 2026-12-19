@@ -45,7 +45,7 @@ const Approve = ({ lang, state, setContact, onBack, onConfirm }) => {
                 </div>
                 <div>
                     <Label>{S.phone}</Label>
-                    <input className="lux-input text-xl" dir="ltr" inputMode="tel" value={c.phone} onChange={e => setContact('phone', e.target.value)} autoComplete="tel" placeholder="+966 5x xxx xxxx" maxLength={30} />
+                    <input className="lux-input text-xl" dir="ltr" inputMode="tel" value={c.phone} onChange={e => { setContact('phone', e.target.value); setError(''); }} autoComplete="tel" placeholder="+966 5x xxx xxxx" maxLength={30} />
                     {!PREVIEW && <p className="mt-2 text-xs text-smoke">{S.phoneHint}</p>}
                 </div>
                 <div>
@@ -54,12 +54,12 @@ const Approve = ({ lang, state, setContact, onBack, onConfirm }) => {
                 </div>
                 {PREVIEW && <p className="rounded-xl border border-gold-300/30 bg-gold-300/[0.06] px-4 py-3 text-sm leading-relaxed text-gold-100">{S.pressSendNote}</p>}
                 {error && <p className="text-sm text-[#e8a598]">{error}</p>}
-                <div className="flex items-center justify-between gap-3 pt-2">
-                    <GhostButton type="button" onClick={onBack} disabled={busy}><ArrowRight size={17} className="ltr:rotate-180" /> {S.back}</GhostButton>
+                <div className="flex flex-col-reverse gap-3 pt-2 sm:flex-row sm:items-center sm:justify-between">
+                    <GhostButton type="button" onClick={onBack} disabled={busy} className="w-full sm:w-auto"><ArrowRight size={17} className="ltr:rotate-180" /> {S.back}</GhostButton>
                     {PREVIEW
                         ? <GoldButton href={waLink} target="_blank" rel="noopener noreferrer" onClick={confirmByWhatsapp}
-                            aria-disabled={!ready} className={!ready ? 'pointer-events-none opacity-50' : ''}><Send size={17} className="rtl-flip" /> {S.confirmWhatsapp}</GoldButton>
-                        : <GoldButton type="submit" loading={busy} disabled={!ready || busy}>{!busy && <Send size={17} className="rtl-flip" />} {busy ? S.saving : S.confirm}</GoldButton>}
+                            aria-disabled={!ready} className={`w-full whitespace-nowrap sm:w-auto ${!ready ? 'pointer-events-none opacity-50' : ''}`}><Send size={17} className="rtl-flip" /> {S.confirmWhatsapp}</GoldButton>
+                        : <GoldButton type="submit" loading={busy} disabled={!ready || busy} className="w-full whitespace-nowrap sm:w-auto">{!busy && <Send size={17} className="rtl-flip" />} {busy ? S.saving : S.confirm}</GoldButton>}
                 </div>
             </form>
         </Screen>
